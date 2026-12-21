@@ -465,10 +465,9 @@
         // =========================================================================
         // DESKTOP (>= 1024px): TRUE WIDESCREEN 2-COLUMN SPLIT-SCREEN STUDIO (100dvh)
         // =========================================================================
-        function pinterestButton(key, label) {
-            return `<button type="button" class="pinterest-slot" data-pinterest-open="${key}" aria-label="Pilih dari Pinterest untuk ${label}">
-                <svg class="pinterest-badge" width="18" height="18" aria-hidden="true"><use href="#pinterest-mark"/></svg>
-                <span>Pinterest</span>
+        function pinterestAccountButton() {
+            return `<button type="button" class="pinterest-account" data-pinterest-open="account" aria-label="Sambungan Pinterest">
+                <svg width="21" height="21" aria-hidden="true"><use href="#pinterest-mark"/></svg>
             </button>`;
         }
 
@@ -490,11 +489,10 @@
                     return `
                     <div data-slot-drop="${slot.key}" class="min-h-0 flex flex-col rounded-[22px] bg-white border border-studio-hairline p-2.5 shadow-card transition-all overflow-hidden">
                         <div class="relative flex-1 min-h-0 w-full rounded-[15px] overflow-hidden bg-studio-canvas/50 border border-studio-hairline">
-                            ${pinterestButton(slot.key, slot.label)}
                             <img id="preview-img-${slot.key}" src="${displaySrc}" alt="${slot.label}" onerror="handlePreviewImgError(this, '${slot.key}')" class="w-full h-full object-cover object-top select-none">
                         </div>
                         <div class="pt-2 px-1 flex items-center justify-between gap-1.5 shrink-0 min-h-[24px]">
-                            <span class="text-[12px] font-semibold tracking-[-0.01em] text-studio-ink truncate">${slot.label}</span>
+                            <button type="button" data-pinterest-open="${slot.key}" class="text-[12px] font-semibold text-studio-ink truncate" aria-label="Pilih dari Pinterest untuk ${slot.label}">${getBareIconSvg(slot.key, 16)} ${slot.label}</button>
                             <div class="flex items-center gap-2 shrink-0">
                                 <label for="atelier-file-input" onclick="prepareFileInput('${slot.key}')" class="text-[11.5px] font-medium text-studio-ink hover:opacity-70 cursor-pointer transition-opacity select-none">
                                     Ganti
@@ -509,7 +507,7 @@
 
                 return `
                 <div data-slot-drop="${slot.key}" class="pinterest-slot-wrap">
-                <label for="atelier-file-input" onclick="prepareFileInput('${slot.key}')" class="min-h-0 flex flex-col items-center justify-center gap-2.5 p-4 rounded-[22px] bg-studio-canvas/55 border border-dashed border-black/[0.15] hover:border-black/[0.3] hover:bg-studio-canvas/85 active:scale-[0.99] transition-all cursor-pointer select-none shadow-card text-center">
+                <button type="button" data-pinterest-open="${slot.key}" aria-label="Pilih dari Pinterest untuk ${slot.label}" class="w-full min-h-0 flex flex-col items-center justify-center gap-2.5 p-4 rounded-[22px] bg-studio-canvas/55 border border-dashed border-black/[0.15] hover:border-black/[0.3] hover:bg-studio-canvas/85 active:scale-[0.99] transition-all cursor-pointer select-none shadow-card text-center">
                     <div class="text-studio-ink flex items-center justify-center pointer-events-none">
                         ${getBareIconSvg(slot.key, 42)}
                     </div>
@@ -517,8 +515,8 @@
                         <span class="text-[13px] font-semibold tracking-[-0.015em] text-studio-ink leading-tight">${slot.label}</span>
                         <span class="text-[11px] font-medium text-studio-muted">${slot.badge}</span>
                     </div>
-                </label>
-                ${pinterestButton(slot.key, slot.label)}
+                </button>
+                <button type="button" class="category-upload" onclick="prepareFileInput('${slot.key}'); document.getElementById('atelier-file-input').click()">Unggah foto</button>
                 </div>`;
             }).join('');
 
@@ -539,6 +537,7 @@
                         <button type="button" onclick="resetStudio()" class="${hasAnyMedia ? 'inline-flex' : 'hidden'} items-center justify-center text-[13px] font-medium text-studio-muted hover:text-studio-ink active:scale-95 transition-all px-3.5 py-1.5 rounded-full border border-studio-hairline hover:bg-studio-canvas/70">
                             Reset
                         </button>
+                        ${pinterestAccountButton()}
                     </div>
                 </header>
 
@@ -633,12 +632,12 @@
                     </div>`;
                 } else {
                     cardHtml = `
-                    <label id="mobile-drop-zone" for="atelier-file-input" onclick="prepareFileInput('${meta.key}')" class="w-full max-w-[376px] aspect-[4/5] max-h-[395px] mx-auto rounded-[28px] bg-studio-canvas/55 border border-dashed border-black/[0.15] hover:border-black/[0.28] hover:bg-studio-canvas/85 active:scale-[0.99] transition-all flex flex-col items-center justify-center p-6 text-center cursor-pointer select-none shadow-card">
+                    <button type="button" id="mobile-drop-zone" data-pinterest-open="${meta.key}" aria-label="Pilih dari Pinterest untuk ${meta.title}" class="w-full max-w-[376px] aspect-[4/5] max-h-[395px] mx-auto rounded-[28px] bg-studio-canvas/55 border border-dashed border-black/[0.15] hover:border-black/[0.28] hover:bg-studio-canvas/85 active:scale-[0.99] transition-all flex flex-col items-center justify-center p-6 text-center cursor-pointer select-none shadow-card">
                         <div class="text-studio-ink flex items-center justify-center pointer-events-none">
                             ${getBareIconSvg(meta.key, 60)}
                         </div>
-                        <p class="mt-3.5 text-[13.5px] font-medium tracking-[-0.01em] text-studio-muted pointer-events-none">${meta.emptyCaption}</p>
-                    </label>`;
+                        <p class="mt-3.5 text-[13.5px] font-medium tracking-[-0.01em] text-studio-muted pointer-events-none">Pilih foto untuk ${meta.title}</p>
+                    </button>`;
                 }
 
                 return `
@@ -653,10 +652,11 @@
                                 </svg>
                             </button>` : `<span class="text-[19px] font-semibold tracking-[-0.03em] text-studio-ink">Atelier</span>`}
                         </div>
-                        <div class="w-16 flex items-center justify-end">
+                        <div class="flex items-center justify-end">
                             <button type="button" onclick="resetStudio()" class="${hasAnyMedia ? 'inline-flex' : 'hidden'} text-[13px] font-medium text-studio-muted hover:text-studio-ink active:scale-95 transition-all px-2 py-1">
                                 Reset
                             </button>
+                            ${pinterestAccountButton()}
                         </div>
                     </header>
 
@@ -667,7 +667,9 @@
                             <span class="text-[12.5px] font-medium text-studio-muted">${meta.required ? 'Wajib diisi' : 'Opsional'}</span>
                         </div>
                         ${cardHtml}
-                        ${pinterestButton(meta.key, meta.title)}
+                        ${displaySrc
+                            ? `<button type="button" data-pinterest-open="${meta.key}" aria-label="Pilih dari Pinterest untuk ${meta.title}">${getBareIconSvg(meta.key, 20)}</button>`
+                            : `<button type="button" class="category-upload-mobile" onclick="prepareFileInput('${meta.key}'); document.getElementById('atelier-file-input').click()">Unggah foto</button>`}
                     </main>
 
                     <!-- Bottom CTA + Privacy Link -->
@@ -718,9 +720,12 @@
                             <span class="text-[14px] font-semibold tracking-[-0.02em] text-studio-ink leading-none">Hasil Studio</span>
                             <span id="studio-stage-badge" class="text-[10.5px] font-medium text-studio-muted mt-0.5">4:5 Vertikal</span>
                         </div>
+                        <div class="flex items-center">
                         <button type="button" onclick="resetStudio()" class="${hasAnyMedia ? 'inline-flex' : 'hidden'} text-[12.5px] font-medium text-studio-muted hover:text-studio-ink active:scale-95 transition-all px-1.5 py-1">
                             Reset
                         </button>
+                            ${pinterestAccountButton()}
+                        </div>
                     </header>
 
                     <!-- Single Top Loading Bar -->
@@ -1379,10 +1384,8 @@ MANDATORY RULES:
             <button id="pinterest-refresh" type="button">Muat ulang</button>
             <button id="pinterest-disconnect" type="button" hidden>Putuskan sambungan</button>
         </div>
-        <label id="pinterest-filter" hidden><input type="checkbox" id="pinterest-show-all"> Tampilkan semua Pin</label>
         <p id="pinterest-status" role="status"></p>
-        <div class="pinterest-bar"><button id="pinterest-back" type="button" hidden>Kembali ke papan</button></div>
-        <div id="pinterest-results"></div>
+        <div id="pinterest-results" class="pinterest-gallery"></div>
         <div class="pinterest-bar"><button id="pinterest-more" type="button" hidden>Muat lagi</button></div>
     </dialog>
     <script src="./pinterest.js"></script>

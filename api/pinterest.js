@@ -26,7 +26,7 @@ module.exports = async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'no-referrer');
     const reply = (status, body) => res.status(status).json(body);
-    const { action, board, bookmark } = req.query;
+    const { action, bookmark } = req.query;
     const origin = process.env.ATELIER_ORIGIN;
     const clientId = process.env.PINTEREST_APP_ID;
     const secret = process.env.PINTEREST_APP_SECRET;
@@ -109,15 +109,8 @@ module.exports = async (req, res) => {
             params.set('bookmark', bookmark);
         }
 
-        let path = '/boards';
-        if (action === 'boards') {
-            params.set('privacy', 'PUBLIC');
-        } else if (action === 'pins' && typeof board === 'string' && /^\d{1,30}$/.test(board)) {
-            path += '/' + board + '/pins';
-        } else {
-            return reply(400, { error: 'Papan atau tindakan tidak valid.' });
-        }
-        const upstream = await fetch(api + path + '?' + params, {
+        if (action !== 'recent') return reply(400, { error: 'Tindakan tidak tersedia.' });
+        const upstream = await fetch(api + '/pins?' + params, {
             headers: { Authorization: 'Bearer ' + token },
             redirect: 'error', signal: AbortSignal.timeout(10000)
         });
@@ -130,16 +123,13 @@ module.exports = async (req, res) => {
         const page = await upstream.json();
         const items = [];
         for (const item of page.items ?? []) {
-            if (action === 'boards') {
-                if (item.privacy === 'PUBLIC') items.push({ id: item.id, title: item.name });
-                continue;
-            }
             if (item.media?.media_type !== 'image') continue;
             const images = item.media.images;
             const image = imageUrl(images?.['600x']?.url) || imageUrl(images?.['400x300']?.url) ||
                 imageUrl(images?.['1200x']?.url) || imageUrl(images?.originals?.url);
-            if (image) items.push({ id: item.id, title: item.title || item.alt_text || 'Gambar Pin', image, description: item.description, alt: item.alt_text });
+            if (image) items.push({ id: item.id, title: item.title || item.alt_text || 'Gambar Pin', image, createdAt: item.created_at });
         }
+        items.sort((first, second) => (Date.parse(second.createdAt) || 0) - (Date.parse(first.createdAt) || 0));
         return reply(200, { items, bookmark: page.bookmark ?? null });
     } catch {
         return reply(502, { error: 'Koneksi ke Pinterest gagal. Coba lagi.' });

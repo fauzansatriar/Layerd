@@ -2,25 +2,13 @@
     const dialog = document.getElementById('pinterest-picker');
     const status = document.getElementById('pinterest-status');
     const results = document.getElementById('pinterest-results');
-    const filter = document.getElementById('pinterest-filter');
-    const showAll = document.getElementById('pinterest-show-all');
     const heading = document.getElementById('pinterest-heading');
     const start = document.getElementById('pinterest-start');
     const login = document.getElementById('pinterest-login');
     const disconnect = document.getElementById('pinterest-disconnect');
-    const back = document.getElementById('pinterest-back');
     const more = document.getElementById('pinterest-more');
-    const categories = {
-        face: /\b(wajah|portrait|headshot|selfie|potret|face)\b/i,
-        top: /\b(baju|atasan|shirt|t-shirt|tee|blouse|blus|kemeja|kaos|tank top|sweater|hoodie)\b/i,
-        outer: /\b(outer|outerwear|jacket|jaket|coat|blazer|cardigan|kardigan|vest|rompi)\b/i,
-        bottom: /\b(celana|rok|pants|trousers|jeans|skirt|shorts|chinos|leggings)\b/i,
-        shoes: /\b(sepatu|sandal|sandals|shoes|sneakers|boots|loafers|heels|footwear)\b/i,
-        head_acc: /\b(topi|hijab|kerudung|headscarf|headband|hat|cap|beanie|bucket hat|hair clip)\b/i
-    };
+    const refresh = document.getElementById('pinterest-refresh');
     let category;
-    let pins = [];
-    let board = '';
     let bookmark = '';
     let busy = false;
 
@@ -45,11 +33,11 @@
             status.textContent = error.message;
             if (error.status === 401) {
                 login.hidden = false;
-                filter.hidden = true;
+                refresh.hidden = true;
                 disconnect.hidden = true;
                 results.replaceChildren();
                 more.hidden = true;
-                back.hidden = true;
+
             }
         } finally {
             busy = false;
@@ -57,29 +45,20 @@
         }
     }
 
-    async function load(nextBoard = '', append = false) {
+    async function load(append = false) {
         await run(async () => {
-            const params = nextBoard ? { board: nextBoard } : {};
-            if (append && bookmark) params.bookmark = bookmark;
-            const response = await request(nextBoard ? 'pins' : 'boards', params);
+            const response = await request(category ? 'recent' : 'session', append ? { bookmark } : {});
             const page = await response.json();
-            board = nextBoard;
             bookmark = page.bookmark;
             login.hidden = true;
-            filter.hidden = !board;
-            disconnect.hidden = false;
-            back.hidden = !board;
+            disconnect.hidden = Boolean(category);
+            refresh.hidden = !category;
             more.hidden = !bookmark;
-            results.classList.toggle('pinterest-gallery', Boolean(board));
-            if (board) {
-                if (!append) showAll.checked = false;
-                pins = append ? pins.concat(page.items) : page.items;
-                renderPins();
-            } else {
-                results.replaceChildren(...page.items.map(item => itemButton(item, () => load(item.id))));
-                status.textContent = page.items.length ? 'Pilih papan Pinterest.' : 'Tidak ada papan publik.';
-            }
-            if (!append) (results.querySelector('button') || (bookmark ? more : back)).focus();
+            if (!append) results.replaceChildren();
+            results.append(...(page.items || []).map(item => itemButton(item, () => importPin(item))));
+            status.textContent = category
+                ? (results.childElementCount ? '' : 'Belum ada Pin gambar di hasil ini.')
+                : 'Akun Pinterest terhubung.';
         });
     }
 
@@ -101,18 +80,6 @@
         button.addEventListener('click', action);
         return button;
     }
-
-    function renderPins() {
-        const matches = showAll.checked ? pins : pins.filter(item =>
-            categories[category.key].test([item.title, item.description, item.alt].join(' '))
-        );
-        results.replaceChildren(...matches.map(item => itemButton(item, () => importPin(item))));
-        status.textContent = matches.length
-            ? 'Pilih foto untuk ' + category.title + '.'
-            : 'Belum ada Pin yang cocok di hasil ini. Muat lagi atau tampilkan semua Pin.';
-    }
-
-    showAll.addEventListener('change', renderPins);
 
     function importPin(item) {
         const key = category.key;
@@ -139,11 +106,13 @@
             return;
         }
         category = Object.values(STEP_META).find(step => step.key === key);
-        if (!category || !categories[key]) return;
-        heading.textContent = category.title + ' dari Pinterest';
-        filter.hidden = true;
+        if (!category && key !== 'account') return;
+        heading.textContent = category ? 'Pin terbaru untuk ' + category.title : 'Pinterest';
+        refresh.hidden = true;
+        login.hidden = true;
+        disconnect.hidden = true;
         results.replaceChildren();
-        back.hidden = true;
+        results.scrollLeft = 0;
         more.hidden = true;
         dialog.showModal();
         load();
@@ -152,18 +121,17 @@
         const trigger = event.target.closest('[data-pinterest-open]');
         if (trigger) openPicker(trigger.dataset.pinterestOpen);
     });
-    login.addEventListener('click', () => sessionStorage.setItem('atelier-pinterest-category', category.key));
-    back.addEventListener('click', () => load());
-    more.addEventListener('click', () => load(board, true));
-    document.getElementById('pinterest-refresh').addEventListener('click', () => load());
+    login.addEventListener('click', () => sessionStorage.setItem('atelier-pinterest-category', category?.key || 'account'));
+    more.addEventListener('click', () => load(true));
+    refresh.addEventListener('click', () => load());
     disconnect.addEventListener('click', () => run(async () => {
         await request('disconnect', {}, 'POST');
         results.replaceChildren();
-        back.hidden = true;
+
         more.hidden = true;
         disconnect.hidden = true;
         login.hidden = false;
-        filter.hidden = true;
+        refresh.hidden = true;
         status.textContent = 'Pinterest sudah terputus dari Atelier.';
         login.focus();
     }));
