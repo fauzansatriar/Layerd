@@ -2,13 +2,24 @@
     const dialog = document.getElementById('pinterest-picker');
     const status = document.getElementById('pinterest-status');
     const results = document.getElementById('pinterest-results');
-    const category = document.getElementById('pinterest-category');
+    const filter = document.getElementById('pinterest-filter');
+    const showAll = document.getElementById('pinterest-show-all');
+    const heading = document.getElementById('pinterest-heading');
     const start = document.getElementById('pinterest-start');
-    const categoryBar = document.getElementById('pinterest-category-bar');
     const login = document.getElementById('pinterest-login');
     const disconnect = document.getElementById('pinterest-disconnect');
     const back = document.getElementById('pinterest-back');
     const more = document.getElementById('pinterest-more');
+    const categories = {
+        face: /\b(wajah|portrait|headshot|selfie|potret|face)\b/i,
+        top: /\b(baju|atasan|shirt|t-shirt|tee|blouse|blus|kemeja|kaos|tank top|sweater|hoodie)\b/i,
+        outer: /\b(outer|outerwear|jacket|jaket|coat|blazer|cardigan|kardigan|vest|rompi)\b/i,
+        bottom: /\b(celana|rok|pants|trousers|jeans|skirt|shorts|chinos|leggings)\b/i,
+        shoes: /\b(sepatu|sandal|sandals|shoes|sneakers|boots|loafers|heels|footwear)\b/i,
+        head_acc: /\b(topi|hijab|kerudung|headscarf|headband|hat|cap|beanie|bucket hat|hair clip)\b/i
+    };
+    let category;
+    let pins = [];
     let board = '';
     let bookmark = '';
     let busy = false;
@@ -34,7 +45,7 @@
             status.textContent = error.message;
             if (error.status === 401) {
                 login.hidden = false;
-                categoryBar.hidden = true;
+                filter.hidden = true;
                 disconnect.hidden = true;
                 results.replaceChildren();
                 more.hidden = true;
@@ -55,44 +66,59 @@
             board = nextBoard;
             bookmark = page.bookmark;
             login.hidden = true;
-            categoryBar.hidden = false;
+            filter.hidden = !board;
             disconnect.hidden = false;
             back.hidden = !board;
             more.hidden = !bookmark;
-            if (!append) results.replaceChildren();
-
-            for (const item of page.items) {
-                const button = document.createElement('button');
-                button.type = 'button';
-                button.className = 'pinterest-item';
-                if (board) {
-                    const image = document.createElement('img');
-                    image.src = item.image;
-                    image.loading = 'lazy';
-                    image.referrerPolicy = 'no-referrer';
-                    image.alt = '';
-                    button.append(image);
-                    button.addEventListener('click', () => importPin(item));
-                } else {
-                    button.addEventListener('click', () => load(item.id));
-                }
-                const title = document.createElement('span');
-                title.textContent = item.title;
-                button.append(title);
-                results.append(button);
+            results.classList.toggle('pinterest-gallery', Boolean(board));
+            if (board) {
+                if (!append) showAll.checked = false;
+                pins = append ? pins.concat(page.items) : page.items;
+                renderPins();
+            } else {
+                results.replaceChildren(...page.items.map(item => itemButton(item, () => load(item.id))));
+                status.textContent = page.items.length ? 'Pilih papan Pinterest.' : 'Tidak ada papan publik.';
             }
-            status.textContent = results.childElementCount
-                ? (board ? 'Pilih gambar untuk kategori tujuan.' : 'Pilih papan Pinterest.')
-                : (board ? 'Halaman ini tidak berisi Pin gambar.' : 'Tidak ada papan publik yang tersedia.');
             if (!append) (results.querySelector('button') || (bookmark ? more : back)).focus();
         });
     }
 
+    function itemButton(item, action) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'pinterest-item';
+        if (item.image) {
+            const image = document.createElement('img');
+            image.src = item.image;
+            image.loading = 'lazy';
+            image.referrerPolicy = 'no-referrer';
+            image.alt = '';
+            button.append(image);
+        }
+        const title = document.createElement('span');
+        title.textContent = item.title;
+        button.append(title);
+        button.addEventListener('click', action);
+        return button;
+    }
+
+    function renderPins() {
+        const matches = showAll.checked ? pins : pins.filter(item =>
+            categories[category.key].test([item.title, item.description, item.alt].join(' '))
+        );
+        results.replaceChildren(...matches.map(item => itemButton(item, () => importPin(item))));
+        status.textContent = matches.length
+            ? 'Pilih foto untuk ' + category.title + '.'
+            : 'Belum ada Pin yang cocok di hasil ini. Muat lagi atau tampilkan semua Pin.';
+    }
+
+    showAll.addEventListener('change', renderPins);
+
     function importPin(item) {
-        const key = category.value;
+        const key = category.key;
         if (busy || !key) return;
         const previous = state.images[key];
-        if (previous && !confirm('Ganti gambar di kategori ' + category.selectedOptions[0].text + '?')) return;
+        if (previous && !confirm('Ganti gambar di kategori ' + category.title + '?')) return;
         run(async () => {
             const response = await request('image', { url: item.image });
             const blob = await response.blob();
@@ -102,26 +128,31 @@
             }
             processImageFile(new File([blob], 'pinterest-' + item.id, { type: blob.type }), key);
             dialog.close();
-            document.querySelector('[data-pinterest-open]')?.focus();
+            requestAnimationFrame(() => document.querySelector('[data-pinterest-open=' + key + ']')?.focus());
         });
     }
 
-    function openPicker() {
+    function openPicker(key) {
+        if (busy || dialog.open) return;
         if (location.hostname.endsWith('.github.io')) {
             location.assign('https://atelier-fauzansatriar.vercel.app/');
             return;
         }
-        category.replaceChildren(...Object.values(STEP_META)
-            .filter(step => step.key !== 'result')
-            .map(step => new Option(step.title, step.key)));
-        category.value = STEP_META[state.currentStep]?.key || 'face';
-        if (!category.value) category.selectedIndex = 0;
+        category = Object.values(STEP_META).find(step => step.key === key);
+        if (!category || !categories[key]) return;
+        heading.textContent = category.title + ' dari Pinterest';
+        filter.hidden = true;
+        results.replaceChildren();
+        back.hidden = true;
+        more.hidden = true;
         dialog.showModal();
         load();
     }
     document.addEventListener('click', event => {
-        if (event.target.closest('[data-pinterest-open]')) openPicker();
+        const trigger = event.target.closest('[data-pinterest-open]');
+        if (trigger) openPicker(trigger.dataset.pinterestOpen);
     });
+    login.addEventListener('click', () => sessionStorage.setItem('atelier-pinterest-category', category.key));
     back.addEventListener('click', () => load());
     more.addEventListener('click', () => load(board, true));
     document.getElementById('pinterest-refresh').addEventListener('click', () => load());
@@ -132,7 +163,7 @@
         more.hidden = true;
         disconnect.hidden = true;
         login.hidden = false;
-        categoryBar.hidden = true;
+        filter.hidden = true;
         status.textContent = 'Pinterest sudah terputus dari Atelier.';
         login.focus();
     }));
@@ -141,7 +172,9 @@
     if (callback.searchParams.get('pinterest') === 'connected') {
         callback.searchParams.delete('pinterest');
         history.replaceState(null, '', callback);
-        openPicker();
+        const key = sessionStorage.getItem('atelier-pinterest-category');
+        sessionStorage.removeItem('atelier-pinterest-category');
+        if (key) openPicker(key);
     } else {
         request('session').catch(error => {
             if (error.status === 401 && !document.querySelector('dialog[open]')) start.showModal();

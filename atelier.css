@@ -82,3 +82,97 @@
 }
 .pinterest-sign-in:hover { background: #ad081b; }
 #pinterest-picker [hidden], #pinterest-start [hidden] { display: none; }
+
+.pinterest-slot-wrap {
+    position: relative;
+    min-height: 0;
+}
+
+.pinterest-slot-wrap > label { height: 100%; }
+
+.pinterest-slot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .375rem;
+    padding: .4rem .7rem;
+    border: 1px solid #e5e5ea;
+    border-radius: 999px;
+    background: #fff;
+    color: #111;
+    font-size: .75rem;
+    font-weight: 600;
+}
+
+.pinterest-slot-wrap > .pinterest-slot,
+[data-slot-drop] .pinterest-slot {
+    position: absolute;
+    right: .5rem;
+    bottom: .5rem;
+    z-index: 1;
+}
+
+.pinterest-slot .pinterest-badge { fill: #e60023; }
+.pinterest-sign-in .pinterest-badge { fill: currentColor; }
+.pinterest-slot:hover { background: #f5f5f7; }
+.pinterest-slot:focus-visible,
+#pinterest-picker :focus-visible { outline: 2px solid #111; outline-offset: 3px; }
+
+#pinterest-picker {
+    width: min(720px, calc(100% - 24px));
+    max-height: calc(100dvh - 24px);
+    border-color: #e5e5ea;
+    border-radius: 28px;
+    background: #f5f5f7;
+    box-shadow: 0 24px 60px rgb(17 17 17 / 18%);
+}
+
+#pinterest-heading { font-size: 1.125rem; letter-spacing: -.025em; }
+#pinterest-filter { display: flex; align-items: center; gap: .5rem; margin-block: .65rem; }
+#pinterest-status { color: #5e5e63; font-size: .875rem; }
+#pinterest-results.pinterest-gallery {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(.45rem, 2vw, 1rem);
+    padding: 1.25rem .4rem;
+    perspective: 850px;
+}
+
+#pinterest-results.pinterest-gallery .pinterest-item {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: 18px;
+    overflow: hidden;
+    padding: 0;
+    background: #fff;
+    border-color: #e5e5ea;
+    box-shadow: 0 10px 22px rgb(17 17 17 / 12%);
+    transition: transform 180ms ease;
+}
+
+.pinterest-gallery .pinterest-item:nth-child(3n+1) { transform: rotateY(13deg) rotate(-4deg) translateY(8px); }
+.pinterest-gallery .pinterest-item:nth-child(3n+3) { transform: rotateY(-13deg) rotate(4deg) translateY(8px); }
+#pinterest-results.pinterest-gallery .pinterest-item:is(:hover, :focus-visible) { transform: translateY(-4px); z-index: 1; }
+.pinterest-gallery .pinterest-item img {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border-radius: 0;
+}
+
+.pinterest-gallery .pinterest-item span {
+    width: 100%;
+    padding: .6rem .45rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: .75rem;
+}
+
+@media (max-width: 420px) {
+    #pinterest-results.pinterest-gallery .pinterest-item { border-radius: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #pinterest-results.pinterest-gallery .pinterest-item { transition: none; }
+}

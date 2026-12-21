@@ -138,7 +138,7 @@ module.exports = async (req, res) => {
             const images = item.media.images;
             const image = imageUrl(images?.['600x']?.url) || imageUrl(images?.['400x300']?.url) ||
                 imageUrl(images?.['1200x']?.url) || imageUrl(images?.originals?.url);
-            if (image) items.push({ id: item.id, title: item.title || item.alt_text || 'Gambar Pin', image });
+            if (image) items.push({ id: item.id, title: item.title || item.alt_text || 'Gambar Pin', image, description: item.description, alt: item.alt_text });
         }
         return reply(200, { items, bookmark: page.bookmark ?? null });
     } catch {
