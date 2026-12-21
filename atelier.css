@@ -212,3 +212,31 @@
     #pinterest-results.pinterest-gallery { scroll-behavior: auto; }
     #pinterest-results.pinterest-gallery .pinterest-item { transition: none; }
 }
+
+body.layer-d-stage {
+    background:
+        radial-gradient(ellipse at 26% 76%, rgb(10 45 41 / 55%), transparent 59%),
+        linear-gradient(180deg, #000 0%, #020504 43%, #101e1c 64%, #89928f 82%, #f6f6f4 100%);
+}
+
+.layer-d-stage #app-root {
+    padding-inline: clamp(12px, 2.5vw, 40px);
+}
+
+@media (max-width: 639px) {
+    .layer-d-stage #app-root {
+        padding-block: clamp(8px, 2dvh, 18px) clamp(12px, 3dvh, 26px);
+    }
+
+    .layer-d-stage #app-root > .step-animate {
+        height: 100%;
+        border-radius: 24px;
+        box-shadow: 0 12px 35px rgb(0 0 0 / 18%);
+    }
+}
+
+@media (min-width: 1024px) {
+    .layer-d-stage #app-root > .step-animate {
+        height: calc(100dvh - clamp(40px, 8dvh, 80px));
+    }
+}
