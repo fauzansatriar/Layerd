@@ -1,0 +1,6 @@
+{
+  "framework": null,
+  "rewrites": [
+    { "source": "/pinterest/callback", "destination": "/api/pinterest?action=callback" }
+  ]
+}
