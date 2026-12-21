@@ -97,7 +97,7 @@
             <div class="flex items-center justify-between gap-3">
                 <div>
                     <h2 id="privacy-modal-title" class="text-[18px] font-semibold tracking-[-0.025em] text-studio-ink leading-tight">Kebijakan Privasi</h2>
-                    <p class="text-[12px] font-medium text-studio-muted mt-0.5">Layer’d — Virtual Try-On Studio</p>
+                    <p class="text-[12px] font-medium text-studio-muted mt-0.5">Layer’d</p>
                 </div>
                 <button type="button" onclick="closePrivacyModal()" aria-label="Tutup Kebijakan Privasi" class="w-8 h-8 rounded-full border border-black/[0.07] bg-studio-canvas/60 text-studio-muted hover:text-studio-ink hover:bg-studio-canvas flex items-center justify-center transition-colors">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -515,8 +515,7 @@
                 <!-- Minimal Top Studio Bar -->
                 <header class="w-full flex items-center justify-between h-9 shrink-0">
                     <div class="flex items-baseline gap-3">
-                        <img src="./layer-d.svg" width="76" height="20" alt="Layer’d">
-                        <span class="text-[13px] font-medium text-studio-muted">Virtual Try-On Studio</span>
+                        <img class="layer-d-wordmark" src="./layer-d.svg" width="76" height="20" alt="Layer’d">
                     </div>
                     <div class="flex items-center gap-3.5">
                         <a href="#kebijakan-privasi" onclick="event.preventDefault(); openPrivacyModal()" class="text-[12.5px] font-medium text-studio-muted hover:text-studio-ink transition-colors px-2 py-1">
@@ -638,7 +637,7 @@
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M15 18l-6-6 6-6"/>
                                 </svg>
-                            </button>` : `<img src="./layer-d.svg" width="76" height="20" alt="Layer’d">`}
+                            </button>` : `<img class="layer-d-wordmark" src="./layer-d.svg" width="76" height="20" alt="Layer’d">`}
                         </div>
                         <div class="flex items-center justify-end">
                             <button type="button" onclick="resetStudio()" class="${hasAnyMedia ? 'inline-flex' : 'hidden'} text-[13px] font-medium text-studio-muted hover:text-studio-ink active:scale-95 transition-all px-2 py-1">

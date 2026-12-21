@@ -285,3 +285,14 @@ body.layer-d-stage {
     padding: .4rem .7rem;
     background-color: rgb(255 255 255 / 65%);
 }
+
+.pinterest-sign-in .pinterest-badge { fill: #fff; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .layer-d-wordmark { animation: layer-d-typewriter 3s steps(7, end) infinite; }
+}
+
+@keyframes layer-d-typewriter {
+    0% { clip-path: inset(0 100% 0 0); }
+    24%, 100% { clip-path: inset(0); }
+}
