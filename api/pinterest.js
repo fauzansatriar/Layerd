@@ -55,7 +55,7 @@ module.exports = async (req, res) => {
             const expiredState = cookie(stateCookie, '', 0);
             res.setHeader('Set-Cookie', expiredState);
             if (!expected || expected !== req.query.state || typeof req.query.code !== 'string') {
-                return reply(400, { error: 'Login dibatalkan atau kedaluwarsa. Kembali ke Atelier dan coba lagi.' });
+                return reply(400, { error: 'Login dibatalkan atau kedaluwarsa. Kembali ke Layer’d dan coba lagi.' });
             }
             const tokenResponse = await fetch(api + '/oauth/token', {
                 method: 'POST', redirect: 'error', signal: AbortSignal.timeout(10000),

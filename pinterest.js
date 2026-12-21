@@ -154,7 +154,7 @@
         disconnect.hidden = true;
         login.hidden = false;
         refresh.hidden = true;
-        status.textContent = 'Pinterest sudah terputus dari Atelier.';
+        status.textContent = 'Pinterest sudah terputus dari Layer’d.';
         login.focus();
     }));
 

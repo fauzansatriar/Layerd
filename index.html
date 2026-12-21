@@ -3,14 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Atelier — Virtual Try-On Studio</title>
+    <title>Layer’d — Virtual Try-On Studio</title>
+    <meta name="description" content="Susun foto wajah dan referensi busana untuk membuat satu foto lookbook vertikal.">
+    <link rel="canonical" href="https://atelier-fauzansatriar.vercel.app/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Layer’d">
+    <meta property="og:title" content="Layer’d — Virtual Try-On Studio">
+    <meta property="og:description" content="Susun foto wajah dan referensi busana untuk membuat satu foto lookbook vertikal.">
+    <meta property="og:url" content="https://atelier-fauzansatriar.vercel.app/">
+    <meta property="og:image" content="https://atelier-fauzansatriar.vercel.app/layer-d-share.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Layer’d">
+    <meta name="twitter:card" content="summary_large_image">
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Tailwind CSS -->
     <link rel="stylesheet" href="./atelier.css">
-    <link rel="icon" type="image/jpeg" href="./atelier-icon.jpeg">
+    <link rel="icon" type="image/svg+xml" href="./layer-d.svg">
     <style>
         * {
             -webkit-tap-highlight-color: transparent;
@@ -85,7 +97,7 @@
             <div class="flex items-center justify-between gap-3">
                 <div>
                     <h2 id="privacy-modal-title" class="text-[18px] font-semibold tracking-[-0.025em] text-studio-ink leading-tight">Kebijakan Privasi</h2>
-                    <p class="text-[12px] font-medium text-studio-muted mt-0.5">Atelier — Virtual Try-On Studio</p>
+                    <p class="text-[12px] font-medium text-studio-muted mt-0.5">Layer’d — Virtual Try-On Studio</p>
                 </div>
                 <button type="button" onclick="closePrivacyModal()" aria-label="Tutup Kebijakan Privasi" class="w-8 h-8 rounded-full border border-black/[0.07] bg-studio-canvas/60 text-studio-muted hover:text-studio-ink hover:bg-studio-canvas flex items-center justify-center transition-colors">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -97,12 +109,12 @@
             <div class="max-h-[58dvh] overflow-y-auto pr-1 space-y-3.5 text-[13px] leading-relaxed text-studio-muted">
                 <div class="rounded-[18px] bg-studio-canvas/60 border border-black/[0.05] p-3.5 space-y-1">
                     <h3 class="text-[13px] font-semibold text-studio-ink">1. Data Foto yang Diproses</h3>
-                    <p>Atelier hanya memproses foto wajah dan referensi busana (baju, outer, celana/rok, sepatu, dan aksesoris kepala) yang Anda pilih secara sukarela untuk menghasilkan pratinjau <em>virtual try-on</em>.</p>
+                    <p>Layer’d hanya memproses foto wajah dan referensi busana (baju, outer, celana/rok, sepatu, dan aksesoris kepala) yang Anda pilih secara sukarela untuk menghasilkan pratinjau <em>virtual try-on</em>.</p>
                 </div>
 
                 <div class="rounded-[18px] bg-studio-canvas/60 border border-black/[0.05] p-3.5 space-y-1">
                     <h3 class="text-[13px] font-semibold text-studio-ink">2. Pemrosesan Sementara &amp; Tanpa Penyimpanan Permanen</h3>
-                    <p>Pratinjau unggahan dibuat di browser. Saat memilih <strong>Buat Foto</strong>, foto referensi dikirim ke Google Gemini. Jika generasi utama gagal, Atelier dapat mengirim foto wajah dan satu foto pakaian ke layanan cadangan IDM-VTON di Hugging Face. Pemrosesan dan penyimpanan foto mengikuti ketentuan masing-masing layanan.</p>
+                    <p>Pratinjau unggahan dibuat di browser. Saat memilih <strong>Buat Foto</strong>, foto referensi dikirim ke Google Gemini. Jika generasi utama gagal, Layer’d dapat mengirim foto wajah dan satu foto pakaian ke layanan cadangan IDM-VTON di Hugging Face. Pemrosesan dan penyimpanan foto mengikuti ketentuan masing-masing layanan.</p>
                 </div>
 
                 <div class="rounded-[18px] bg-studio-canvas/60 border border-black/[0.05] p-3.5 space-y-1">
@@ -523,7 +535,7 @@
                 <!-- Minimal Top Studio Bar -->
                 <header class="w-full flex items-center justify-between h-9 shrink-0">
                     <div class="flex items-baseline gap-3">
-                        <span class="text-[20px] font-semibold tracking-[-0.03em] text-studio-ink">Atelier</span>
+                        <img src="./layer-d.svg" width="76" height="20" alt="Layer’d">
                         <span class="text-[13px] font-medium text-studio-muted">Virtual Try-On Studio</span>
                     </div>
                     <div class="flex items-center gap-3.5">
@@ -646,7 +658,7 @@
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M15 18l-6-6 6-6"/>
                                 </svg>
-                            </button>` : `<span class="text-[19px] font-semibold tracking-[-0.03em] text-studio-ink">Atelier</span>`}
+                            </button>` : `<img src="./layer-d.svg" width="76" height="20" alt="Layer’d">`}
                         </div>
                         <div class="flex items-center justify-end">
                             <button type="button" onclick="resetStudio()" class="${hasAnyMedia ? 'inline-flex' : 'hidden'} text-[13px] font-medium text-studio-muted hover:text-studio-ink active:scale-95 transition-all px-2 py-1">
@@ -1350,14 +1362,14 @@ MANDATORY RULES:
         async function downloadResult() {
             const activeDisplayUrl = state.resultUrl;
             if (!activeDisplayUrl) return;
-            await triggerBlobOrDataDownload(activeDisplayUrl, 'atelier-lookbook-utama.png');
+            await triggerBlobOrDataDownload(activeDisplayUrl, 'layer-d-lookbook-utama.png');
             showToast('Foto diunduh');
         }
 
     </script>
     <svg width="0" height="0" aria-hidden="true" style="position:absolute"><symbol id="pinterest-mark" viewBox="0 0 24 24"><path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.401.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.607 0 11.985-5.365 11.985-11.987C23.97 5.39 18.592.026 11.985.026L12.017 0z"/></symbol></svg>
     <dialog id="pinterest-start" aria-labelledby="pinterest-start-heading">
-        <h2 id="pinterest-start-heading" class="text-lg font-semibold">Masuk ke Atelier</h2>
+        <h2 id="pinterest-start-heading" class="text-lg font-semibold">Masuk ke Layer’d</h2>
         <p>Hubungkan Pinterest untuk memakai Pin sebagai referensi lookbook.</p>
         <div class="pinterest-start-actions">
             <a class="pinterest-sign-in" href="/api/pinterest?action=login"><svg class="pinterest-badge" width="20" height="20" aria-hidden="true"><use href="#pinterest-mark"/></svg>Masuk dengan Pinterest</a>
