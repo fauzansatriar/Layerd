@@ -158,7 +158,7 @@
     function openPicker(key) {
         if (busy || dialog.open) return;
         if (location.hostname.endsWith('.github.io')) {
-            location.assign('https://atelier-fauzansatriar.vercel.app/');
+            location.assign('https://try-layerd.vercel.app/');
             return;
         }
         category = Object.values(STEP_META).find(step => step.key === key);
@@ -181,7 +181,7 @@
     document.getElementById('photo-source-device').addEventListener('click', () => {
         prepareFileInput(sourceKey);
         sourceDialog.close();
-        document.getElementById('atelier-file-input').click();
+        document.getElementById('layerd-file-input').click();
     });
 
     document.getElementById('photo-source-pinterest').addEventListener('click', () => {
@@ -201,7 +201,7 @@
         const trigger = event.target.closest('[data-pinterest-open]');
         if (trigger) openPicker(trigger.dataset.pinterestOpen);
     });
-    login.addEventListener('click', () => sessionStorage.setItem('atelier-pinterest-category', category?.key || 'account'));
+    login.addEventListener('click', () => sessionStorage.setItem('layerd-pinterest-category', category?.key || 'account'));
     more.addEventListener('click', () => load(true));
     refresh.addEventListener('click', () => load(false, true));
     boardSelect.addEventListener('change', () => load());
@@ -221,8 +221,8 @@
     if (callback.searchParams.get('pinterest') === 'connected') {
         callback.searchParams.delete('pinterest');
         history.replaceState(null, '', callback);
-        const key = sessionStorage.getItem('atelier-pinterest-category');
-        sessionStorage.removeItem('atelier-pinterest-category');
+        const key = sessionStorage.getItem('layerd-pinterest-category');
+        sessionStorage.removeItem('layerd-pinterest-category');
         if (key) openPicker(key);
     } else {
         request('session').catch(error => {

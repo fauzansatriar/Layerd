@@ -1,8 +1,8 @@
 const { randomBytes } = require('node:crypto');
 
 const api = 'https://api.pinterest.com/v5';
-const stateCookie = '__Host-atelier-pinterest-state';
-const sessionCookie = '__Host-atelier-pinterest';
+const stateCookie = '__Host-layerd-pinterest-state';
+const sessionCookie = '__Host-layerd-pinterest';
 const cookie = (name, value, seconds) =>
     `${name}=${encodeURIComponent(value)}; Max-Age=${seconds}; Path=/; Secure; HttpOnly; SameSite=Lax`;
 
@@ -27,7 +27,7 @@ module.exports = async (req, res) => {
     res.setHeader('Referrer-Policy', 'no-referrer');
     const reply = (status, body) => res.status(status).json(body);
     const { action, bookmark, board } = req.query;
-    const origin = process.env.ATELIER_ORIGIN;
+    const origin = process.env.LAYERD_ORIGIN;
     const clientId = process.env.PINTEREST_APP_ID;
     const secret = process.env.PINTEREST_APP_SECRET;
     if (!origin || !clientId || !secret) return reply(503, { error: 'Pinterest belum dikonfigurasi.' });

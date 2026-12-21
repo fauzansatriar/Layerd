@@ -18,4 +18,4 @@ Pratinjau referensi dibuat di browser. Saat memilih **Buat Foto**, pengguna mema
 
 Untuk mengaktifkan login, set `GOOGLE_GEMINI_OAUTH_CLIENT_ID` di Vercel ke Client ID OAuth tipe Web application. Izinkan origin produksi di konfigurasi klien. Akun pengguna memerlukan izin `serviceusage.services.use` pada proyek yang dipilih dan akses ke model gambar Gemini.
 
-Untuk membangun ulang `atelier.css` setelah mengubah kelas CSS di `index.html`, buat file input berisi `@tailwind base;`, `@tailwind components;`, dan `@tailwind utilities;`, lalu jalankan `npx tailwindcss@3.4.19 -c tailwind.config.cjs --content index.html -i <input.css> -o atelier.css --minify`.
+Untuk membangun ulang `layerd.css` setelah mengubah kelas CSS di `index.html`, buat file input berisi `@tailwind base;`, `@tailwind components;`, dan `@tailwind utilities;`, lalu jalankan `npx tailwindcss@3.4.19 -c tailwind.config.cjs --content index.html -i <input.css> -o layerd.css --minify`.

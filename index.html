@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Layer’d — Virtual Try-On Studio</title>
     <meta name="description" content="Susun foto wajah dan referensi busana untuk membuat satu foto lookbook vertikal.">
-    <link rel="canonical" href="https://atelier-fauzansatriar.vercel.app/">
+    <link rel="canonical" href="https://try-layerd.vercel.app/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Layer’d">
     <meta property="og:title" content="Layer’d — Virtual Try-On Studio">
     <meta property="og:description" content="Susun foto wajah dan referensi busana untuk membuat satu foto lookbook vertikal.">
-    <meta property="og:url" content="https://atelier-fauzansatriar.vercel.app/">
-    <meta property="og:image" content="https://atelier-fauzansatriar.vercel.app/layer-d-share.png">
+    <meta property="og:url" content="https://try-layerd.vercel.app/">
+    <meta property="og:image" content="https://try-layerd.vercel.app/layer-d-share.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Layer’d">
@@ -21,7 +21,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Tailwind CSS -->
-    <link rel="stylesheet" href="./atelier.css">
+    <link rel="stylesheet" href="./layerd.css">
     <link rel="icon" type="image/svg+xml" href="./layer-d-favicon.svg">
     <style>
         * {
@@ -66,7 +66,7 @@
 <body class="layer-d-stage bg-studio-canvas text-studio-ink antialiased selection:bg-studio-ink selection:text-white flex items-center justify-center sm:p-4">
 
     <!-- PERMANENT STATIC FILE INPUT DIRECTLY IN BODY OUTSIDE #app-root -->
-    <input type="file" id="atelier-file-input" accept="image/*" class="hidden">
+    <input type="file" id="layerd-file-input" accept="image/*" class="hidden">
 
     <!-- Dynamic Single-Tree Responsive Container (Mobile < 1024px 7-Step Wizard | Desktop >= 1024px Split-Screen Studio) -->
     <dialog id="gemini-dialog" aria-labelledby="gemini-title" class="w-[calc(100%-2rem)] max-w-[400px] rounded-[24px] p-6 backdrop:bg-black/50">
@@ -269,7 +269,7 @@
                 }
             }
             state.lastProcessedFingerprint = '';
-            const fileInput = document.getElementById('atelier-file-input');
+            const fileInput = document.getElementById('layerd-file-input');
             if (fileInput) {
                 fileInput.value = '';
             }
@@ -277,7 +277,7 @@
 
         // Attach listener to the single permanent <input type="file"> outside #app-root
         function setupPermanentFileInputListeners() {
-            const fileInput = document.getElementById('atelier-file-input');
+            const fileInput = document.getElementById('layerd-file-input');
             if (!fileInput) return;
 
             fileInput.addEventListener('change', (e) => {
@@ -1272,8 +1272,8 @@ MANDATORY RULES:
             pill.textContent = message;
             container.classList.remove('opacity-0');
             container.classList.add('opacity-100');
-            clearTimeout(window.__atelierToastTimer);
-            window.__atelierToastTimer = setTimeout(() => {
+            clearTimeout(window.__layerdToastTimer);
+            window.__layerdToastTimer = setTimeout(() => {
                 container.classList.remove('opacity-100');
                 container.classList.add('opacity-0');
             }, 2200);
@@ -1300,7 +1300,7 @@ MANDATORY RULES:
             state.activeTargetKey = 'face';
             state.lastProcessedFingerprint = '';
 
-            const fileInput = document.getElementById('atelier-file-input');
+            const fileInput = document.getElementById('layerd-file-input');
             if (fileInput) fileInput.value = '';
 
             renderApp();
