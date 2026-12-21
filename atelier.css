@@ -312,12 +312,6 @@ body.layer-d-stage {
     background: rgb(255 255 255 / 18%);
 }
 
-.layer-d-stage #app-root section[aria-label="Hasil Studio"] {
-    background: rgb(250 251 250 / 84%);
-    border-color: #fff;
-    backdrop-filter: blur(22px) saturate(115%);
-}
-
 .layer-d-stage #app-root main > div:first-child :is(h1, .text-studio-muted) {
     color: #fff;
 }
