@@ -22,7 +22,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Tailwind CSS -->
     <link rel="stylesheet" href="./atelier.css">
-    <link rel="icon" type="image/svg+xml" href="./layer-d.svg">
+    <link rel="icon" type="image/svg+xml" href="./layer-d-favicon.svg">
     <style>
         * {
             -webkit-tap-highlight-color: transparent;
@@ -484,8 +484,9 @@
                             <img id="preview-img-${slot.key}" src="${displaySrc}" alt="${slot.label}" onerror="handlePreviewImgError(this, '${slot.key}')" class="w-full h-full object-cover object-top select-none">
                         </div>
                         <div class="pt-2 px-1 flex items-center justify-between gap-1.5 shrink-0 min-h-[24px]">
-                            <button type="button" data-photo-source="${slot.key}" class="text-[12px] font-semibold text-studio-ink truncate" aria-label="Pilih foto untuk ${slot.label}">${getBareIconSvg(slot.key, 16)} ${slot.label}</button>
+                            <span class="text-[12px] font-semibold text-studio-ink truncate">${slot.label}</span>
                             <div class="flex items-center gap-2 shrink-0">
+                                <button type="button" data-photo-source="${slot.key}" class="text-[11.5px] font-semibold" aria-label="Ganti foto untuk ${slot.label}">Ganti</button>
                                 <button type="button" onclick="removeSlotImage('${slot.key}')" class="text-[11.5px] font-medium text-studio-muted hover:text-red-600 transition-colors">
                                     Hapus
                                 </button>
@@ -515,7 +516,7 @@
                 <!-- Minimal Top Studio Bar -->
                 <header class="w-full flex items-center justify-between h-9 shrink-0">
                     <div class="flex items-baseline gap-3">
-                        <img class="layer-d-wordmark" src="./layer-d.svg" width="76" height="20" alt="Layer’d">
+                        <img class="layer-d-wordmark" src="./layer-d.svg" width="128" height="34" alt="Layer’d">
                     </div>
                     <div class="flex items-center gap-3.5">
                         <a href="#kebijakan-privasi" onclick="event.preventDefault(); openPrivacyModal()" class="text-[12.5px] font-medium text-studio-muted hover:text-studio-ink transition-colors px-2 py-1">
@@ -613,8 +614,8 @@
                                 <img id="step-preview-img" src="${displaySrc}" alt="${meta.title}" onerror="handlePreviewImgError(this, '${meta.key}')" class="w-full h-full object-cover object-top select-none">
                             </div>
                         </div>
-                        <button type="button" data-photo-source="${meta.key}" aria-label="Ganti foto untuk ${meta.title}" class="mt-3 text-sm font-medium">
-                            ${meta.title}
+                        <button type="button" data-photo-source="${meta.key}" aria-label="Ganti foto untuk ${meta.title}" class="category-replace mt-3 text-sm font-medium">
+                            Ganti foto
                         </button>
                     </div>`;
                 } else {
@@ -631,13 +632,13 @@
                 <div class="w-full sm:max-w-[440px] h-[100dvh] sm:h-[calc(100dvh-32px)] sm:max-h-[840px] sm:rounded-[34px] bg-studio-surface sm:border sm:border-studio-hairline sm:shadow-shell px-6 pt-5 pb-6 flex flex-col justify-between overflow-hidden step-animate">
                     <!-- Minimal Header -->
                     <header class="w-full flex items-center justify-between h-9 shrink-0">
-                        <div class="w-16 flex items-center justify-start">
+                        <div class="flex items-center justify-start">
                             ${step > 0 ? `
                             <button type="button" onclick="prevStep()" aria-label="Kembali" class="w-9 h-9 -ml-1.5 rounded-full flex items-center justify-center text-studio-ink hover:bg-studio-canvas active:scale-95 transition-all">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M15 18l-6-6 6-6"/>
                                 </svg>
-                            </button>` : `<img class="layer-d-wordmark" src="./layer-d.svg" width="76" height="20" alt="Layer’d">`}
+                            </button>` : `<img class="layer-d-wordmark" src="./layer-d.svg" width="128" height="34" alt="Layer’d">`}
                         </div>
                         <div class="flex items-center justify-end">
                             <button type="button" onclick="resetStudio()" class="${hasAnyMedia ? 'inline-flex' : 'hidden'} text-[13px] font-medium text-studio-muted hover:text-studio-ink active:scale-95 transition-all px-2 py-1">

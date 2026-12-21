@@ -130,6 +130,7 @@
     place-items: center;
     border-radius: 50%;
     fill: #e60023;
+    background: #fff;
     transition: background 180ms ease;
 }
 
@@ -230,8 +231,6 @@ body.layer-d-stage {
 
     .layer-d-stage #app-root > .step-animate {
         height: 100%;
-        border-radius: 24px;
-        box-shadow: 0 12px 35px rgb(0 0 0 / 18%);
     }
 }
 
@@ -257,7 +256,6 @@ body.layer-d-stage {
 .sketch-shoes { background-position: 50% 100%; }
 .sketch-head_acc { background-position: 100% 100%; }
 
-.layer-d-stage #app-root > .step-animate,
 .layer-d-stage :is(#photo-source, #pinterest-picker, #pinterest-start) {
     border: 1px solid #fff;
     background: rgb(250 251 250 / 84%);
@@ -266,10 +264,10 @@ body.layer-d-stage {
 }
 .layer-d-stage :is(.category-card > button, #mobile-drop-zone[data-photo-source], [data-slot-drop]:not(.category-card)) {
     border: 1px solid #fff;
-    background-color: rgb(255 255 255 / 39%);
+    background-color: rgb(250 251 250 / 84%);
 }
 .layer-d-stage :is(.category-card > button, #mobile-drop-zone[data-photo-source]):hover {
-    background-color: rgb(255 255 255 / 75%);
+    background-color: rgb(255 255 255 / 94%);
 }
 .layer-d-stage .text-studio-muted { color: #505653; }
 .layer-d-stage :is([data-photo-source], .pinterest-account, #photo-source button):focus-visible {
@@ -295,4 +293,39 @@ body.layer-d-stage {
 @keyframes layer-d-typewriter {
     0% { clip-path: inset(0 100% 0 0); }
     24%, 100% { clip-path: inset(0); }
+}
+
+.layer-d-stage #app-root > .step-animate {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.layer-d-wordmark { filter: brightness(0) invert(1); }
+
+.layer-d-stage #app-root header :is(.text-studio-ink, .text-studio-muted) {
+    color: #fff;
+}
+
+.layer-d-stage #app-root header button.text-studio-ink:hover {
+    background: rgb(255 255 255 / 18%);
+}
+
+.layer-d-stage #app-root section[aria-label="Hasil Studio"] {
+    background: rgb(250 251 250 / 84%);
+    border-color: #fff;
+    backdrop-filter: blur(22px) saturate(115%);
+}
+
+.layer-d-stage #app-root main > div:first-child :is(h1, .text-studio-muted) {
+    color: #fff;
+}
+
+.category-replace {
+    border: 1px solid #fff;
+    border-radius: 999px;
+    padding: .4rem .85rem;
+    background: #fff;
+    color: #111;
 }
