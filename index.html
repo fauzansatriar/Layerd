@@ -69,35 +69,28 @@
     <input type="file" id="layerd-file-input" accept="image/*" class="hidden">
 
     <!-- Dynamic Single-Tree Responsive Container (Mobile < 1024px 7-Step Wizard | Desktop >= 1024px Split-Screen Studio) -->
-    <dialog id="gemini-dialog" aria-labelledby="gemini-title" class="w-[calc(100%-2rem)] max-w-[420px] rounded-[28px] p-6 backdrop:bg-black/50">
-        <form class="grid gap-3.5">
-            <div class="flex items-center justify-between gap-3">
-                <div>
-                    <h2 id="gemini-title" class="text-[20px] font-semibold tracking-[-0.02em] text-studio-ink leading-tight">Masuk ke Layer’d</h2>
-                    <p id="gemini-subtitle" class="text-[12.5px] text-studio-muted mt-0.5">Gunakan akun Google untuk membuat lookbook dengan Gemini.</p>
-                </div>
+    <dialog id="gemini-dialog" aria-labelledby="gemini-title" class="w-[calc(100%-2rem)] max-w-[380px] rounded-[28px] p-6 backdrop:bg-black/50">
+        <form class="grid gap-3">
+            <h2 id="gemini-title" class="text-[20px] font-semibold tracking-[-0.02em] text-studio-ink leading-tight text-center">Masuk ke Layer’d</h2>
+            <p id="gemini-login-status" role="status" class="text-[12.5px] text-studio-muted text-center min-h-[1rem]"></p>
+            <button type="submit" id="gemini-google-login" class="google-sign-in">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+                    <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+                </svg>
+                <span id="gemini-google-login-label">Masuk dengan Google</span>
+            </button>
+            <div id="gemini-project-fallback" hidden class="grid gap-1.5 pt-1">
+                <label for="gemini-project" class="text-[12px] font-semibold text-studio-ink">ID proyek Google Cloud</label>
+                <input id="gemini-project" type="text" pattern="[a-z][a-z0-9\-]{4,28}[a-z0-9]" maxlength="30" autocomplete="off" spellcheck="false" placeholder="contoh: my-gemini-project-123">
+                <button type="button" id="gemini-project-confirm" class="rounded-full bg-studio-ink px-4 py-2 text-[12.5px] font-semibold text-white">Simpan dan Lanjut</button>
+                <a href="https://aistudio.google.com/projects" target="_blank" rel="noopener noreferrer" class="text-[11.5px] text-studio-muted underline hover:text-studio-ink w-fit">Lihat proyek di Google AI Studio</a>
             </div>
-            <p id="gemini-help" class="text-[12.5px] leading-relaxed text-studio-muted">Pakai proyek Google Cloud kamu yang sudah mengaktifkan Gemini API. Foto dikirim ke Google saat membuat lookbook. Pemakaian mengikuti kuota dan billing proyek yang kamu pilih.</p>
-            <div class="grid gap-1.5">
-                <label for="gemini-project" class="text-[12.5px] font-semibold text-studio-ink">ID proyek Google Cloud</label>
-                <input id="gemini-project" type="text" required pattern="[a-z][a-z0-9\-]{4,28}[a-z0-9]" maxlength="30" autocomplete="off" spellcheck="false" placeholder="contoh: my-gemini-project-123" autofocus aria-describedby="gemini-help" class="rounded-[14px] border border-black/15 bg-white/85 px-3.5 py-2.5 text-[13.5px] text-studio-ink outline-none focus:border-studio-ink">
-                <a href="https://aistudio.google.com/projects" target="_blank" rel="noopener noreferrer" class="text-[12px] text-studio-muted underline hover:text-studio-ink w-fit">Lihat proyek di Google AI Studio</a>
-            </div>
-            <p id="gemini-login-status" role="status" class="text-[12.5px] text-studio-ink min-h-[1rem]"></p>
-            <div class="flex flex-col gap-2 pt-1">
-                <button type="submit" id="gemini-google-login" class="google-sign-in">
-                    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                        <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
-                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
-                        <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
-                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
-                    </svg>
-                    <span id="gemini-google-login-label">Masuk dengan Google</span>
-                </button>
-                <div class="flex items-center justify-between gap-2">
-                    <button type="button" id="gemini-google-logout" hidden onclick="disconnectGoogle()" class="text-[12.5px] font-medium text-red-600 hover:underline px-2 py-1.5">Putuskan Google</button>
-                    <button type="button" id="gemini-google-skip" onclick="keyDialog.close()" class="ml-auto rounded-full px-4 py-2 text-[12.5px] font-medium text-studio-muted hover:text-studio-ink">Lanjut tanpa Google</button>
-                </div>
+            <div class="flex items-center justify-center gap-3 pt-0.5">
+                <button type="button" id="gemini-google-logout" hidden onclick="disconnectGoogle()" class="text-[12.5px] font-medium text-red-600 hover:underline px-2 py-1">Putuskan Google</button>
+                <button type="button" id="gemini-google-skip" onclick="keyDialog.close()" class="rounded-full px-3 py-1 text-[12.5px] font-medium text-studio-muted hover:text-studio-ink">Lanjut tanpa Google</button>
             </div>
         </form>
     </dialog>
@@ -948,11 +941,14 @@
         let generateAfterGoogleLogin = false;
         const keyDialog = document.getElementById('gemini-dialog');
         const projectInput = document.getElementById('gemini-project');
+        const projectFallback = document.getElementById('gemini-project-fallback');
+        const projectConfirm = document.getElementById('gemini-project-confirm');
         const googleLogin = document.getElementById('gemini-google-login');
         const googleLoginLabel = document.getElementById('gemini-google-login-label');
         const googleLogout = document.getElementById('gemini-google-logout');
         const googleSkip = document.getElementById('gemini-google-skip');
         const loginStatus = document.getElementById('gemini-login-status');
+        let pendingGoogleAuth = null;
 
         try {
             const savedProject = localStorage.getItem('layerd-gemini-project');
@@ -963,10 +959,57 @@
 
         function disconnectGoogle() {
             geminiSession = null;
+            pendingGoogleAuth = null;
             googleLogout.hidden = true;
+            projectFallback.hidden = true;
             loginStatus.textContent = 'Akun Google sudah terputus.';
             renderApp();
         }
+
+        function finishGoogleSignIn(token, project, expiresIn) {
+            try { localStorage.setItem('layerd-gemini-project', project); } catch {}
+            geminiSession = { token, project, expires: Date.now() + expiresIn * 1000 };
+            pendingGoogleAuth = null;
+            projectFallback.hidden = true;
+            const shouldGenerate = generateAfterGoogleLogin;
+            generateAfterGoogleLogin = false;
+            keyDialog.close();
+            renderApp();
+            if (shouldGenerate) {
+                generateTryOn();
+            } else {
+                showToast('Google terhubung');
+            }
+        }
+
+        async function discoverGeminiProject(token) {
+            try {
+                const res = await fetch('https://cloudresourcemanager.googleapis.com/v1/projects?filter=lifecycleState%3AACTIVE', {
+                    headers: { Authorization: 'Bearer ' + token },
+                    signal: AbortSignal.timeout(10000)
+                });
+                if (!res.ok) return null;
+                const data = await res.json();
+                const projects = Array.isArray(data.projects) ? data.projects : [];
+                if (!projects.length) return null;
+                const studioProject = projects.find(p => typeof p.projectId === 'string' && p.projectId.startsWith('gen-lang-client-'));
+                return (studioProject || projects[0]).projectId || null;
+            } catch {
+                return null;
+            }
+        }
+
+        projectConfirm.addEventListener('click', () => {
+            const project = projectInput.value.trim();
+            if (!/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(project)) {
+                loginStatus.textContent = 'ID proyek Google Cloud belum valid.';
+                projectInput.focus();
+                return;
+            }
+            if (pendingGoogleAuth) {
+                finishGoogleSignIn(pendingGoogleAuth.token, project, pendingGoogleAuth.expiresIn);
+            }
+        });
 
         async function loadGoogleLogin() {
             const response = await fetch('/api/google-config', {
@@ -992,8 +1035,9 @@
             if (keyDialog.open) return;
             generateAfterGoogleLogin = Boolean(options.generate);
             const connected = Boolean(geminiSession && geminiSession.expires - Date.now() > 30000);
+            projectFallback.hidden = true;
             googleLoginLabel.textContent = generateAfterGoogleLogin
-                ? 'Masuk dan Buat Foto'
+                ? 'Masuk dengan Google'
                 : (connected ? 'Ganti akun Google' : 'Masuk dengan Google');
             googleSkip.textContent = options.initial ? 'Lanjut tanpa Google' : 'Tutup';
             googleLogout.hidden = !connected;
@@ -1019,9 +1063,8 @@
 
         keyDialog.querySelector('form').addEventListener('submit', event => {
             event.preventDefault();
-            const project = projectInput.value.trim();
             const clientId = googleLogin.dataset.clientId;
-            if (!/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(project) || !clientId || googleLogin.disabled) return;
+            if (!clientId || googleLogin.disabled) return;
             const attempt = ++loginAttempt;
             const active = () => keyDialog.open && loginAttempt === attempt;
             const fail = message => {
@@ -1029,6 +1072,7 @@
                 googleLogin.disabled = false;
                 loginStatus.textContent = message;
             };
+            projectFallback.hidden = true;
             googleLogin.disabled = true;
             loginStatus.textContent = 'Menunggu izin Google...';
             try {
@@ -1037,25 +1081,30 @@
                     client_id: clientId,
                     scope: GEMINI_SCOPES,
                     include_granted_scopes: false,
-                    callback: response => {
+                    callback: async response => {
                         if (!active()) return;
                         const expiresIn = Number(response.expires_in);
                         if (response.error || !response.access_token || !Number.isFinite(expiresIn) || expiresIn <= 30 ||
                             !oauth.hasGrantedAllScopes(response, ...GEMINI_SCOPES.split(' '))) {
-                            fail('Izin Gemini belum diberikan. Coba lagi dengan akun yang punya akses ke proyek.');
+                            fail('Izin Gemini belum diberikan. Coba lagi dengan akun Google kamu.');
                             return;
                         }
-                        try { localStorage.setItem('layerd-gemini-project', project); } catch {}
-                        geminiSession = { token: response.access_token, project, expires: Date.now() + expiresIn * 1000 };
-                        const shouldGenerate = generateAfterGoogleLogin;
-                        generateAfterGoogleLogin = false;
-                        keyDialog.close();
-                        renderApp();
-                        if (shouldGenerate) {
-                            generateTryOn();
-                        } else {
-                            showToast('Google terhubung');
+                        const saved = projectInput.value.trim();
+                        let project = /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(saved) ? saved : '';
+                        if (!project) {
+                            loginStatus.textContent = 'Menyiapkan proyek Gemini kamu...';
+                            project = await discoverGeminiProject(response.access_token);
                         }
+                        if (!active()) return;
+                        if (!project) {
+                            pendingGoogleAuth = { token: response.access_token, expiresIn };
+                            projectFallback.hidden = false;
+                            googleLogin.disabled = false;
+                            loginStatus.textContent = 'Pilih ID proyek Google Cloud sekali saja.';
+                            projectInput.focus();
+                            return;
+                        }
+                        finishGoogleSignIn(response.access_token, project, expiresIn);
                     },
                     error_callback: () => fail('Login dibatalkan atau popup diblokir. Coba lagi.')
                 });
