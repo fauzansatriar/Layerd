@@ -256,7 +256,7 @@ body.layer-d-stage {
 .sketch-shoes { background-position: 50% 100%; }
 .sketch-head_acc { background-position: 100% 100%; }
 
-.layer-d-stage :is(#photo-source, #pinterest-picker, #pinterest-start) {
+.layer-d-stage :is(#photo-source, #pinterest-picker, #gemini-dialog) {
     border: 1px solid #fff;
     background: rgb(250 251 250 / 84%);
     backdrop-filter: blur(22px) saturate(115%);
@@ -270,7 +270,7 @@ body.layer-d-stage {
     background-color: rgb(255 255 255 / 94%);
 }
 .layer-d-stage .text-studio-muted { color: #505653; }
-.layer-d-stage :is([data-photo-source], .pinterest-account, #photo-source button):focus-visible {
+.layer-d-stage :is([data-photo-source], .pinterest-account, .google-account, #photo-source button):focus-visible {
     outline: 2px solid #151a18;
     outline-offset: -3px;
 }
@@ -285,6 +285,67 @@ body.layer-d-stage {
 }
 
 .pinterest-sign-in .pinterest-badge { fill: #fff; }
+
+.google-account {
+    position: relative;
+    display: grid;
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border-radius: 50%;
+    background: #fff;
+    transition: background 180ms ease;
+}
+.google-account:hover { background: #f5f5f7; }
+.google-account.is-connected::after {
+    content: "";
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #16a34a;
+    border: 2px solid #0d1412;
+}
+.google-sign-in {
+    display: inline-flex;
+    width: 100%;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: .6rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 999px;
+    padding: .65rem 1rem;
+    background: #fff;
+    color: #151a18;
+    font-size: 13.5px;
+    font-weight: 600;
+    transition: background 180ms ease, transform 150ms ease;
+}
+.google-sign-in:hover:not(:disabled) { background: #f5f5f7; }
+.google-sign-in:disabled { opacity: .55; cursor: wait; }
+#gemini-dialog [hidden] { display: none; }
+#gemini-dialog::backdrop { background: rgb(0 0 0 / 50%); }
+#gemini-dialog {
+    color: #151a18;
+    border-radius: 28px;
+}
+#gemini-dialog input {
+    width: 100%;
+    border: 1px solid rgb(0 0 0 / 16%);
+    border-radius: 14px;
+    padding: .65rem .85rem;
+    background: rgb(255 255 255 / 88%);
+    color: #151a18;
+    font-size: 13.5px;
+}
+#gemini-dialog input:focus {
+    outline: 2px solid #151a18;
+    outline-offset: -1px;
+}
 
 @media (prefers-reduced-motion: no-preference) {
     .layer-d-wordmark { animation: layer-d-typewriter 3s steps(7, end) infinite; }

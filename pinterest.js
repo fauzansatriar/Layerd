@@ -3,7 +3,6 @@
     const status = document.getElementById('pinterest-status');
     const results = document.getElementById('pinterest-results');
     const heading = document.getElementById('pinterest-heading');
-    const start = document.getElementById('pinterest-start');
     const login = document.getElementById('pinterest-login');
     const disconnect = document.getElementById('pinterest-disconnect');
     const more = document.getElementById('pinterest-more');
@@ -224,9 +223,5 @@
         const key = sessionStorage.getItem('layerd-pinterest-category');
         sessionStorage.removeItem('layerd-pinterest-category');
         if (key) openPicker(key);
-    } else {
-        request('session').catch(error => {
-            if (error.status === 401 && !document.querySelector('dialog[open]')) start.showModal();
-        });
     }
 })();
