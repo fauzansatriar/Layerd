@@ -323,3 +323,81 @@ body.layer-d-stage {
     background: #fff;
     color: #111;
 }
+
+.pin-picker-header,
+.pin-picker-toolbar,
+.pin-picker-actions {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+}
+.pin-picker-header, .pin-picker-toolbar { justify-content: space-between; }
+.pin-picker-header { margin-bottom: 1rem; }
+.pin-picker-toolbar { flex-wrap: wrap; }
+.pin-picker-actions { flex-wrap: wrap; }
+#pinterest-picker .pin-picker-close {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+}
+#pinterest-picker :is(.pin-picker-close, #pinterest-refresh, #pinterest-more, #pinterest-disconnect) {
+    border-color: rgb(17 17 17 / 12%);
+    background: rgb(255 255 255 / 70%);
+    font-size: .81rem;
+}
+#pinterest-picker :is(.pin-picker-close, #pinterest-refresh, #pinterest-more, #pinterest-disconnect):hover {
+    background: #fff;
+}
+#pinterest-picker #pinterest-board-control {
+    min-width: 0;
+    gap: .4rem;
+    margin: 0;
+    font-size: .81rem;
+    font-weight: 600;
+}
+#pinterest-board { font-weight: 400; }
+#pinterest-status { margin-block: .72rem .35rem; }
+.pin-picker-footer:not(:has([hidden])) { margin-top: .75rem; text-align: center; }
+
+#pinterest-results.pinterest-gallery { gap: .75rem; }
+#pinterest-results.pinterest-gallery .pinterest-item {
+    align-self: start;
+    gap: .35rem;
+    padding: .32rem;
+    border: 1px solid rgb(255 255 255 / 85%);
+    background: rgb(255 255 255 / 40%);
+}
+#pinterest-results.pinterest-gallery .pinterest-item img {
+    aspect-ratio: 4 / 5;
+    margin: 0;
+    background: rgb(255 255 255 / 55%);
+}
+#pinterest-results.pinterest-gallery .pinterest-item span {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    text-align: left;
+    padding: 0 .22rem .22rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .photo-scan::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(178deg, transparent 28%, rgb(105 214 205 / 21%) 48%, rgb(242 255 254 / 56%) 50%, transparent 52%);
+        opacity: 0;
+        animation: photo-scan-sweep 720ms ease-out;
+    }
+}
+
+@keyframes photo-scan-sweep {
+    0% { transform: translateY(-57%) skewY(-4deg); opacity: 0; }
+    16% { opacity: .85; }
+    78% { opacity: .65; }
+    100% { transform: translateY(58%) skewY(-4deg); opacity: 0; }
+}

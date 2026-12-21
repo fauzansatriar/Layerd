@@ -126,9 +126,13 @@
             image.alt = '';
             button.append(image);
         }
-        const title = document.createElement('span');
-        title.textContent = item.title;
-        button.append(title);
+        if (item.title === 'Gambar Pin') {
+            button.setAttribute('aria-label', 'Pilih gambar Pin');
+        } else {
+            const title = document.createElement('span');
+            title.textContent = item.title;
+            button.append(title);
+        }
         button.addEventListener('click', action);
         return button;
     }

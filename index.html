@@ -340,6 +340,18 @@
             };
             state.images[key] = entry;
             renderApp();
+            const preview = state.isDesktop
+                ? document.getElementById(`preview-img-${key}`)
+                : (STEP_META[state.currentStep]?.key === key ? document.getElementById('step-preview-img') : null);
+            if (preview) {
+                const scan = () => {
+                    if (preview.isConnected && preview.naturalWidth && state.images[key] === entry) {
+                        preview.parentElement.classList.add('photo-scan');
+                    }
+                };
+                if (preview.complete && preview.naturalWidth) scan();
+                else preview.addEventListener('load', scan, { once: true });
+            }
 
             // 2. Read permanent dataUrl via FileReader & compress asynchronously via <canvas>
             try {
@@ -1359,19 +1371,25 @@ MANDATORY RULES:
         </div>
     </dialog>
     <dialog id="pinterest-picker" aria-labelledby="pinterest-heading">
-        <div class="pinterest-bar">
-            <h2 id="pinterest-heading" class="font-semibold flex-1">Impor dari Pinterest</h2>
-            <form method="dialog"><button type="submit">Tutup</button></form>
+        <div class="pin-picker-header">
+            <h2 id="pinterest-heading">Impor dari Pinterest</h2>
+            <form method="dialog">
+                <button class="pin-picker-close" type="submit" aria-label="Tutup">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+                </button>
+            </form>
         </div>
-        <div class="pinterest-bar">
-            <a id="pinterest-login" class="pinterest-sign-in" href="/api/pinterest?action=login" hidden><svg class="pinterest-badge" width="20" height="20" aria-hidden="true"><use href="#pinterest-mark"/></svg>Masuk dengan Pinterest</a>
-            <button id="pinterest-refresh" type="button">Muat ulang</button>
-            <button id="pinterest-disconnect" type="button" hidden>Putuskan sambungan</button>
+        <div class="pin-picker-toolbar">
+            <label id="pinterest-board-control" hidden><span>Papan</span><select id="pinterest-board"><option value="">Semua papan</option></select></label>
+            <div class="pin-picker-actions">
+                <a id="pinterest-login" class="pinterest-sign-in" href="/api/pinterest?action=login" hidden><svg class="pinterest-badge" width="20" height="20" aria-hidden="true"><use href="#pinterest-mark"/></svg>Masuk dengan Pinterest</a>
+                <button id="pinterest-refresh" type="button" hidden>Muat ulang</button>
+                <button id="pinterest-disconnect" type="button" hidden>Putuskan sambungan</button>
+            </div>
         </div>
         <p id="pinterest-status" role="status"></p>
-        <label id="pinterest-board-control" hidden>Papan <select id="pinterest-board"><option value="">Semua papan</option></select></label>
         <div id="pinterest-results" class="pinterest-gallery"></div>
-        <div class="pinterest-bar"><button id="pinterest-more" type="button" hidden>Muat lagi</button></div>
+        <div class="pin-picker-footer"><button id="pinterest-more" type="button" hidden>Muat lagi</button></div>
     </dialog>
     <script src="./pinterest.js"></script>
 </body>
