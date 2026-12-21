@@ -538,10 +538,6 @@
 
                     <section aria-label="Hasil Studio" class="w-[49%] h-full min-h-0 flex flex-col items-center justify-between gap-3.5 overflow-hidden">
                         <div class="w-full flex flex-col gap-2 shrink-0">
-                            <div class="w-full flex items-center justify-between gap-2">
-                                <span class="text-[13.5px] font-semibold tracking-[-0.015em] text-white">Hasil Studio</span>
-                                <span id="studio-stage-badge" class="text-[11.5px] font-medium text-white truncate">4:5 Vertikal</span>
-                            </div>
                             <!-- Single Top Loading Bar -->
                             <div id="studio-top-loading-bar" class="${state.isGenerating ? 'opacity-100' : 'opacity-0'} w-full h-[3px] rounded-full bg-black/[0.08] overflow-hidden transition-opacity duration-200">
                                 <div id="studio-top-loading-fill" style="width: ${state.loadingProgress}%;" class="h-full rounded-full bg-studio-ink transition-all duration-300 ease-out"></div>
@@ -698,10 +694,6 @@
                                 <path d="M15 18l-6-6 6-6"/>
                             </svg>
                         </button>
-                        <div class="flex flex-col items-center">
-                            <span class="text-[14px] font-semibold tracking-[-0.02em] text-studio-ink leading-none">Hasil Studio</span>
-                            <span id="studio-stage-badge" class="text-[10.5px] font-medium text-studio-muted mt-0.5">4:5 Vertikal</span>
-                        </div>
                         <div class="flex items-center">
                         <button type="button" onclick="resetStudio()" class="${hasAnyMedia ? 'inline-flex' : 'hidden'} text-[12.5px] font-medium text-studio-muted hover:text-studio-ink active:scale-95 transition-all px-1.5 py-1">
                             Reset
