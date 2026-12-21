@@ -71,14 +71,15 @@
     <!-- Dynamic Single-Tree Responsive Container (Mobile < 1024px 7-Step Wizard | Desktop >= 1024px Split-Screen Studio) -->
     <dialog id="gemini-dialog" aria-labelledby="gemini-title" class="w-[calc(100%-2rem)] max-w-[400px] rounded-[24px] p-6 backdrop:bg-black/50">
         <form class="grid gap-3">
-            <h2 id="gemini-title" class="text-lg font-semibold">Hubungkan Gemini</h2>
-            <p id="gemini-help" class="text-sm text-studio-muted">Foto referensi dikirim langsung ke Google Gemini. Kunci hanya digunakan selama tab ini terbuka. Satu lookbook dapat meminta hingga enam gambar dan memakai kuota berbayar proyek Google kamu.</p>
-            <label for="gemini-key" class="text-sm font-semibold">Kunci API Gemini</label>
-            <input id="gemini-key" type="password" required autocomplete="off" spellcheck="false" autofocus aria-describedby="gemini-help" class="rounded-xl border border-black/20 p-3">
-            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-sm underline">Buka Google AI Studio</a>
+            <h2 id="gemini-title" class="text-lg font-semibold">Masuk dengan Google</h2>
+            <p id="gemini-help" class="text-sm text-studio-muted">Pakai proyek Google Cloud kamu yang sudah mengaktifkan Gemini API. Foto dikirim ke Google saat membuat lookbook. Pemakaian mengikuti kuota dan billing proyek yang kamu pilih.</p>
+            <label for="gemini-project" class="text-sm font-semibold">ID proyek Google Cloud</label>
+            <input id="gemini-project" type="text" required pattern="[a-z][a-z0-9\-]{4,28}[a-z0-9]" maxlength="30" autocomplete="off" spellcheck="false" autofocus aria-describedby="gemini-help" class="rounded-xl border border-black/20 p-3">
+            <a href="https://aistudio.google.com/projects" target="_blank" rel="noopener noreferrer" class="text-sm underline">Lihat proyek di Google AI Studio</a>
+            <p id="gemini-login-status" role="status" class="text-sm"></p>
             <div class="flex justify-end gap-2">
                 <button type="button" onclick="keyDialog.close()" class="rounded-full border border-black/15 px-4 py-2">Batal</button>
-                <button type="submit" class="rounded-full bg-studio-ink px-4 py-2 text-white">Buat Foto</button>
+                <button type="submit" id="gemini-google-login" class="rounded-full bg-studio-ink px-4 py-2 text-white">Masuk dan Buat Foto</button>
             </div>
         </form>
     </dialog>
@@ -114,7 +115,7 @@
 
                 <div class="rounded-[18px] bg-studio-canvas/60 border border-black/[0.05] p-3.5 space-y-1">
                     <h3 class="text-[13px] font-semibold text-studio-ink">2. Pemrosesan Sementara &amp; Tanpa Penyimpanan Permanen</h3>
-                    <p>Pratinjau unggahan dibuat di browser. Saat memilih <strong>Buat Foto</strong>, foto referensi dikirim ke Google Gemini. Jika generasi utama gagal, Layer’d dapat mengirim foto wajah dan satu foto pakaian ke layanan cadangan IDM-VTON di Hugging Face. Pemrosesan dan penyimpanan foto mengikuti ketentuan masing-masing layanan.</p>
+                    <p>Pratinjau unggahan dibuat di browser. Saat memilih <strong>Buat Foto</strong>, pengguna memberi izin akses lewat Google. Foto referensi dikirim langsung ke Gemini melalui akun dan proyek Google Cloud yang dipilih. Token sementara hanya ada di memori tab. Pemrosesan foto mengikuti ketentuan Google.</p>
                 </div>
 
                 <div class="rounded-[18px] bg-studio-canvas/60 border border-black/[0.05] p-3.5 space-y-1">
@@ -902,33 +903,97 @@
             return { inlineData: { mimeType, data } };
         }
 
-        function dataUrlToBlobSync(dataUrl) {
-            const parts = dataUrl.split(',');
-            const mimeMatch = parts[0].match(/:(.*?);/);
-            const mime = mimeMatch ? mimeMatch[1] : 'image/png';
-            const raw = atob(parts[1]);
-            const len = raw.length;
-            const u8 = new Uint8Array(len);
-            for (let i = 0; i < len; i += 1) {
-                u8[i] = raw.charCodeAt(i);
+        const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent';
+        const GEMINI_SCOPES = 'https://www.googleapis.com/auth/cloud-platform https://www.googleapis.com/auth/generative-language.retriever';
+        let geminiSession = null;
+        let googleSetup;
+        let loginAttempt = 0;
+        const keyDialog = document.getElementById('gemini-dialog');
+        const projectInput = document.getElementById('gemini-project');
+        const googleLogin = document.getElementById('gemini-google-login');
+        const loginStatus = document.getElementById('gemini-login-status');
+
+        async function loadGoogleLogin() {
+            const response = await fetch('/api/google-config', {
+                signal: AbortSignal.timeout(10000),
+                redirect: 'error'
+            });
+            if (!response.ok) throw new Error('Login Google belum siap.');
+            const { clientId } = await response.json();
+            if (!window.google?.accounts?.oauth2) {
+                await new Promise((resolve, reject) => {
+                    const script = document.createElement('script');
+                    script.src = 'https://accounts.google.com/gsi/client';
+                    script.onload = resolve;
+                    script.onerror = reject;
+                    document.head.append(script);
+                });
             }
-            return new Blob([u8], { type: mime });
+            if (!window.google?.accounts?.oauth2 || !clientId) throw new Error('Login Google belum siap.');
+            return clientId;
         }
 
-        const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent';
-        let geminiKey = '';
-        const keyDialog = document.getElementById('gemini-dialog');
-        const keyInput = document.getElementById('gemini-key');
-        keyDialog.querySelector('form').addEventListener('submit', (event) => {
+        function openGoogleLogin() {
+            if (keyDialog.open) return;
+            const attempt = ++loginAttempt;
+            googleLogin.disabled = true;
+            loginStatus.textContent = 'Menyiapkan login Google...';
+            keyDialog.showModal();
+            googleSetup ??= loadGoogleLogin().catch(error => {
+                googleSetup = null;
+                throw error;
+            });
+            googleSetup.then(clientId => {
+                if (!keyDialog.open || loginAttempt !== attempt) return;
+                googleLogin.dataset.clientId = clientId;
+                googleLogin.disabled = false;
+                loginStatus.textContent = '';
+            }).catch(() => {
+                if (keyDialog.open && loginAttempt === attempt) {
+                    loginStatus.textContent = 'Login Google belum siap. Tutup dan coba lagi.';
+                }
+            });
+        }
+
+        keyDialog.querySelector('form').addEventListener('submit', event => {
             event.preventDefault();
-            const key = keyInput.value.trim();
-            if (!key) return;
-            geminiKey = key;
-            keyInput.value = '';
-            keyDialog.close();
-            generateTryOn();
+            const project = projectInput.value.trim();
+            const clientId = googleLogin.dataset.clientId;
+            if (!/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(project) || !clientId || googleLogin.disabled) return;
+            const attempt = ++loginAttempt;
+            const active = () => keyDialog.open && loginAttempt === attempt;
+            const fail = message => {
+                if (!active()) return;
+                googleLogin.disabled = false;
+                loginStatus.textContent = message;
+            };
+            googleLogin.disabled = true;
+            loginStatus.textContent = 'Menunggu izin Google...';
+            try {
+                const oauth = window.google.accounts.oauth2;
+                const client = oauth.initTokenClient({
+                    client_id: clientId,
+                    scope: GEMINI_SCOPES,
+                    include_granted_scopes: false,
+                    callback: response => {
+                        if (!active()) return;
+                        const expiresIn = Number(response.expires_in);
+                        if (response.error || !response.access_token || !Number.isFinite(expiresIn) || expiresIn <= 30 ||
+                            !oauth.hasGrantedAllScopes(response, ...GEMINI_SCOPES.split(' '))) {
+                            fail('Izin Gemini belum diberikan. Coba lagi dengan akun yang punya akses ke proyek.');
+                            return;
+                        }
+                        geminiSession = { token: response.access_token, project, expires: Date.now() + expiresIn * 1000 };
+                        keyDialog.close();
+                        generateTryOn();
+                    },
+                    error_callback: () => fail('Login dibatalkan atau popup diblokir. Coba lagi.')
+                });
+                client.requestAccessToken({ prompt: 'select_account' });
+            } catch {
+                fail('Login Google gagal dibuka. Coba lagi.');
+            }
         });
-        keyDialog.addEventListener('close', () => { keyInput.value = ''; });
 
         async function requestGemini(payload) {
             const { systemInstruction, ...body } = payload;
@@ -939,16 +1004,24 @@
                 method: 'POST',
                 credentials: 'omit',
                 redirect: 'error',
-                headers: { 'Content-Type': 'application/json', 'x-goog-api-key': geminiKey },
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: 'Bearer ' + geminiSession.token,
+                    'x-goog-user-project': geminiSession.project
+                },
                 body: encoded,
                 signal: AbortSignal.timeout(120000)
             });
             if (!response.ok) {
                 const error = await response.json().catch(() => ({}));
                 const reason = error.error?.details?.find(detail => detail.reason)?.reason;
-                if (response.status === 401 || reason === 'API_KEY_INVALID' || reason === 'API_KEY_SERVICE_BLOCKED') {
-                    geminiKey = '';
-                    throw new Error('Kunci Gemini ditolak. Masukkan kunci yang valid untuk mencoba lagi.');
+                if (response.status === 401) {
+                    geminiSession = null;
+                    throw new Error('Sesi Google sudah berakhir. Masuk lagi untuk membuat foto.');
+                }
+                if (response.status === 403 || reason === 'USER_PROJECT_DENIED') {
+                    geminiSession = null;
+                    throw new Error('Akses proyek ditolak. Cek akun, izin proyek, dan aktivasi Gemini API.');
                 }
                 if (response.status === 429) throw new Error('Kuota Gemini tercapai. Periksa kuota dan billing di Google AI Studio.');
                 throw new Error('Gemini gagal memproses foto. Periksa akses model atau coba lagi.');
@@ -970,8 +1043,8 @@
                 return;
             }
 
-            if (!geminiKey) {
-                if (!keyDialog.open) keyDialog.showModal();
+            if (!geminiSession || geminiSession.expires - Date.now() <= 30000) {
+                openGoogleLogin();
                 return;
             }
 
@@ -1050,93 +1123,14 @@ MANDATORY RULES:
 
             const userPrompt = `REFERENCE MANIFEST:\n${manifest.join('\n')}\n\nOUTFIT ASSEMBLY:\n- Face & Hair: Exact match to [IMAGE ${faceIdx}].\n- Upper Body: ${hasOuter ? `Wear [IMAGE ${outerIdx}] layered naturally over [IMAGE ${topIdx}], both untucked at their exact reference lengths.` : `Wear ONLY [IMAGE ${topIdx}] untucked at its exact reference length with NO inner shirt or extra layer peeking underneath.`}\n- Lower Body: ${hasBottom ? `Exact match to [IMAGE ${bottomIdx}].` : 'Clean neutral dark tailored trousers.'}\n- Footwear: ${hasShoes ? `Exact match to [IMAGE ${shoesIdx}], fully visible from sole to ankle.` : 'Clean minimalist monochrome studio shoes.'}\n- Head Accessory: ${hasHeadAcc ? `Exact match to [IMAGE ${headAccIdx}].` : 'None—keep head and face completely clear.'}\n\nGenerate a 4:5 vertical studio lookbook photograph on a pure #FFFFFF background.`;
 
-            try {
-                const payload = {
-                    systemInstruction: { parts: [{ text: systemPrompt }] },
-                    contents: [{ role: 'user', parts: [...parts, { text: userPrompt }] }],
-                    generationConfig: {
-                        responseModalities: ['IMAGE'],
-                        imageConfig: { aspectRatio: '4:5' }
-                    }
-                };
-
-                return await requestGemini(payload);
-            } catch (error) {
-                if (!geminiKey) throw error;
-                const fallback = await runTier2IdmVton();
-                if (fallback?.imageUrl) return fallback.imageUrl;
-                throw error;
-            }
-        }
-
-        // Tier 2: Free Hugging Face ZeroGPU IDM-VTON (Public Gradio API)
-        async function runTier2IdmVton() {
-            try {
-                const faceDataUrl = await resolvePayloadDataUrl('face');
-                const garmentKey = state.images.outer ? 'outer' : 'top';
-                const garmentDataUrl = await resolvePayloadDataUrl(garmentKey);
-                if (!faceDataUrl || !garmentDataUrl) return null;
-
-                const faceBlob = dataUrlToBlobSync(faceDataUrl);
-                const garmentBlob = dataUrlToBlobSync(garmentDataUrl);
-
-                const formData = new FormData();
-                formData.append('files', faceBlob, 'person.jpg');
-                formData.append('files', garmentBlob, 'garment.jpg');
-
-                const uploadRes = await fetch('https://yisol-idm-vton.hf.space/gradio_api/upload', {
-                    method: 'POST',
-                    body: formData
-                });
-                if (!uploadRes.ok) return null;
-                const uploadedPaths = await uploadRes.json();
-                if (!Array.isArray(uploadedPaths) || uploadedPaths.length < 2) return null;
-
-                const joinRes = await fetch('https://yisol-idm-vton.hf.space/gradio_api/call/tryon', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        data: [
-                            { background: { path: uploadedPaths[0] }, layers: [], composite: null },
-                            { path: uploadedPaths[1] },
-                            'fashion studio lookbook outfit, untucked top, standing straight arms down',
-                            true,
-                            true,
-                            30,
-                            42
-                        ]
-                    })
-                });
-                if (!joinRes.ok) return null;
-                const { event_id } = await joinRes.json();
-                if (!event_id) return null;
-
-                const streamRes = await fetch(`https://yisol-idm-vton.hf.space/gradio_api/call/tryon/${event_id}`);
-                if (!streamRes.ok) return null;
-                const sseText = await streamRes.text();
-                const lines = sseText.split('\n');
-                for (let i = lines.length - 1; i >= 0; i -= 1) {
-                    const line = lines[i].trim();
-                    if (line.startsWith('data:')) {
-                        try {
-                            const parsed = JSON.parse(line.slice(5).trim());
-                            const outFile = Array.isArray(parsed) && parsed[0];
-                            const fileUrl = outFile && (outFile.url || (outFile.path ? `https://yisol-idm-vton.hf.space/gradio_api/file=${outFile.path}` : null));
-                            if (fileUrl) {
-                                const imgRes = await fetch(fileUrl);
-                                if (imgRes.ok) {
-                                    const blob = await imgRes.blob();
-                                    return { imageUrl: URL.createObjectURL(blob) };
-                                }
-                            }
-                        } catch {
-                            // Continue parsing SSE lines
-                        }
-                    }
+            return requestGemini({
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                contents: [{ role: 'user', parts: [...parts, { text: userPrompt }] }],
+                generationConfig: {
+                    responseModalities: ['IMAGE'],
+                    imageConfig: { aspectRatio: '4:5' }
                 }
-            } catch {
-            }
-            return null;
+            });
         }
 
         function goToStep(stepNum) {
@@ -1286,7 +1280,7 @@ MANDATORY RULES:
         }
 
         function resetStudio() {
-            geminiKey = '';
+            geminiSession = null;
             SLOT_KEYS.forEach((k) => {
                 const entry = state.images[k];
                 if (entry && entry.objectUrl && entry.objectUrl.startsWith('blob:')) {

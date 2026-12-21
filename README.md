@@ -14,6 +14,8 @@ Layer’d adalah studio simulasi busana berbasis web. Susun foto wajah dan refer
 
 ## Pemrosesan foto
 
-Pratinjau referensi dibuat di browser. Saat memilih **Buat Foto**, masukkan kunci API dari proyek Google AI Studio yang memiliki akses ke model Gemini 3.1 Flash Image. Layer’d mengirim referensi ke Gemini untuk membuat satu foto lookbook utama. Jika generasi utama gagal, Layer’d dapat memakai IDM-VTON di Hugging Face dengan referensi wajah dan satu pakaian. Kunci Gemini hanya berada di memori tab dan dihapus saat studio direset atau halaman dimuat ulang. Pemrosesan Gemini menggunakan kuota proyek Google dan dapat dikenai biaya.
+Pratinjau referensi dibuat di browser. Saat memilih **Buat Foto**, pengguna memasukkan ID proyek Google Cloud yang mengaktifkan Gemini API, masuk ke Google, dan memberikan izin akses. Layer?d menggunakan token sementara di memori tab dan mengirim foto langsung ke Gemini 3.1 Flash Image. Kuota dan billing mengikuti proyek yang dipilih.
+
+Untuk mengaktifkan login, set `GOOGLE_GEMINI_OAUTH_CLIENT_ID` di Vercel ke Client ID OAuth tipe Web application. Izinkan origin produksi di konfigurasi klien. Akun pengguna memerlukan izin `serviceusage.services.use` pada proyek yang dipilih dan akses ke model gambar Gemini.
 
 Untuk membangun ulang `atelier.css` setelah mengubah kelas CSS di `index.html`, buat file input berisi `@tailwind base;`, `@tailwind components;`, dan `@tailwind utilities;`, lalu jalankan `npx tailwindcss@3.4.19 -c tailwind.config.cjs --content index.html -i <input.css> -o atelier.css --minify`.
