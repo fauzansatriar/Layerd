@@ -240,3 +240,48 @@ body.layer-d-stage {
         height: calc(100dvh - clamp(40px, 8dvh, 80px));
     }
 }
+
+.category-sketch {
+    display: inline-block;
+    flex: none;
+    width: var(--sketch-size);
+    height: var(--sketch-size);
+    vertical-align: middle;
+    background: url("./layer-d-sketches.png") no-repeat;
+    background-size: 300% 200%;
+}
+.sketch-face { background-position: 0 0; }
+.sketch-top { background-position: 50% 0; }
+.sketch-outer { background-position: 100% 0; }
+.sketch-bottom { background-position: 0 100%; }
+.sketch-shoes { background-position: 50% 100%; }
+.sketch-head_acc { background-position: 100% 100%; }
+
+.layer-d-stage #app-root > .step-animate,
+.layer-d-stage :is(#photo-source, #pinterest-picker, #pinterest-start) {
+    border: 1px solid #fff;
+    background: rgb(250 251 250 / 84%);
+    backdrop-filter: blur(22px) saturate(115%);
+    box-shadow: 0 16px 45px rgb(0 0 0 / 18%);
+}
+.layer-d-stage :is(.category-card > button, #mobile-drop-zone[data-photo-source], [data-slot-drop]:not(.category-card)) {
+    border: 1px solid #fff;
+    background-color: rgb(255 255 255 / 39%);
+}
+.layer-d-stage :is(.category-card > button, #mobile-drop-zone[data-photo-source]):hover {
+    background-color: rgb(255 255 255 / 75%);
+}
+.layer-d-stage .text-studio-muted { color: #505653; }
+.layer-d-stage :is([data-photo-source], .pinterest-account, #photo-source button):focus-visible {
+    outline: 2px solid #151a18;
+    outline-offset: -3px;
+}
+#pinterest-board-control { display: flex; align-items: center; gap: .65rem; margin-block: .5rem 1rem; }
+#pinterest-board {
+    min-width: 0;
+    max-width: 80%;
+    border: 1px solid #fff;
+    border-radius: 999px;
+    padding: .4rem .7rem;
+    background-color: rgb(255 255 255 / 65%);
+}

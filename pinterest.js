@@ -9,7 +9,12 @@
     const more = document.getElementById('pinterest-more');
     const refresh = document.getElementById('pinterest-refresh');
     let category;
-    let bookmark = '';
+    const boardControl = document.getElementById('pinterest-board-control');
+    const boardSelect = document.getElementById('pinterest-board');
+    let boards = [];
+    let pending = [];
+    let seen = new Set();
+    let selection = '';
     let busy = false;
 
     async function request(action, params = {}, method = 'GET') {
@@ -37,28 +42,75 @@
                 disconnect.hidden = true;
                 results.replaceChildren();
                 more.hidden = true;
+                boardControl.hidden = true;
 
             }
         } finally {
             busy = false;
             dialog.removeAttribute('aria-busy');
+            if (dialog.open && !boardControl.hidden && boardSelect.value !== selection) load();
         }
     }
 
-    async function load(append = false) {
-        await run(async () => {
-            const response = await request(category ? 'recent' : 'session', append ? { bookmark } : {});
+    async function readBoards() {
+        const list = [];
+        let bookmark;
+        do {
+            const response = await request('boards', bookmark ? { bookmark } : {});
             const page = await response.json();
+            list.push(...page.items);
             bookmark = page.bookmark;
+        } while (bookmark && dialog.open);
+        return list;
+    }
+
+    async function load(append = false, reloadBoards = false) {
+        await run(async () => {
+            if (!category) {
+                await request('session');
+                login.hidden = true;
+                disconnect.hidden = false;
+                status.textContent = 'Akun Pinterest terhubung.';
+                return;
+            }
+            if (reloadBoards) {
+                boards = await readBoards();
+                boardSelect.replaceChildren(new Option('Semua papan', ''),
+                    ...boards.map(board => new Option(board.title, board.id)));
+                if (boards.some(board => board.id === selection)) boardSelect.value = selection;
+            }
+            boardControl.hidden = false;
+            refresh.hidden = false;
             login.hidden = true;
-            disconnect.hidden = Boolean(category);
-            refresh.hidden = !category;
-            more.hidden = !bookmark;
-            if (!append) results.replaceChildren();
-            results.append(...(page.items || []).map(item => itemButton(item, () => importPin(item))));
-            status.textContent = category
-                ? (results.childElementCount ? '' : 'Belum ada Pin gambar di hasil ini.')
-                : 'Akun Pinterest terhubung.';
+            if (!append) {
+                selection = boardSelect.value;
+                pending = boards.filter(board => !selection || selection === board.id)
+                    .map(board => ({ board: board.id }));
+                seen = new Set();
+                results.replaceChildren();
+                results.scrollLeft = 0;
+            }
+            const batch = pending.slice(0, 4);
+            const pages = await Promise.all(batch.map(async params => {
+                const response = await request('board-pins', params);
+                return response.json();
+            }));
+            pending.splice(0, batch.length);
+            const items = [];
+            pages.forEach((page, index) => {
+                if (page.bookmark) pending.push({ board: batch[index].board, bookmark: page.bookmark });
+                for (const item of page.items) {
+                    if (seen.has(item.id)) continue;
+                    seen.add(item.id);
+                    items.push(item);
+                }
+            });
+            items.sort((first, second) => (Date.parse(second.createdAt) || 0) - (Date.parse(first.createdAt) || 0));
+            results.append(...items.map(item => itemButton(item, () => importPin(item))));
+            more.hidden = !pending.length;
+            status.textContent = results.childElementCount
+                ? results.childElementCount + ' Pin gambar'
+                : (pending.length ? 'Belum ada gambar di halaman ini. Pilih Muat lagi.' : 'Belum ada Pin gambar.');
         });
     }
 
@@ -107,15 +159,17 @@
         }
         category = Object.values(STEP_META).find(step => step.key === key);
         if (!category && key !== 'account') return;
-        heading.textContent = category ? 'Pin terbaru untuk ' + category.title : 'Pinterest';
+        heading.textContent = category ? 'Pin untuk ' + category.title : 'Pinterest';
         refresh.hidden = true;
         login.hidden = true;
         disconnect.hidden = true;
         results.replaceChildren();
         results.scrollLeft = 0;
         more.hidden = true;
+        boardControl.hidden = true;
+        selection = '';
         dialog.showModal();
-        load();
+        load(false, true);
     }
     const sourceDialog = document.getElementById('photo-source');
     let sourceKey;
@@ -145,7 +199,8 @@
     });
     login.addEventListener('click', () => sessionStorage.setItem('atelier-pinterest-category', category?.key || 'account'));
     more.addEventListener('click', () => load(true));
-    refresh.addEventListener('click', () => load());
+    refresh.addEventListener('click', () => load(false, true));
+    boardSelect.addEventListener('change', () => load());
     disconnect.addEventListener('click', () => run(async () => {
         await request('disconnect', {}, 'POST');
         results.replaceChildren();

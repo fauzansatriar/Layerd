@@ -26,7 +26,7 @@ module.exports = async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'no-referrer');
     const reply = (status, body) => res.status(status).json(body);
-    const { action, bookmark } = req.query;
+    const { action, bookmark, board } = req.query;
     const origin = process.env.ATELIER_ORIGIN;
     const clientId = process.env.PINTEREST_APP_ID;
     const secret = process.env.PINTEREST_APP_SECRET;
@@ -109,8 +109,13 @@ module.exports = async (req, res) => {
             params.set('bookmark', bookmark);
         }
 
-        if (action !== 'recent') return reply(400, { error: 'Tindakan tidak tersedia.' });
-        const upstream = await fetch(api + '/pins?' + params, {
+        let path;
+        if (action === 'boards') path = '/boards';
+        if (action === 'board-pins' && typeof board === 'string' && /^\d{1,30}$/.test(board)) {
+            path = '/boards/' + board + '/pins';
+        }
+        if (!path) return reply(400, { error: 'Tindakan tidak tersedia.' });
+        const upstream = await fetch(api + path + '?' + params, {
             headers: { Authorization: 'Bearer ' + token },
             redirect: 'error', signal: AbortSignal.timeout(10000)
         });
@@ -121,6 +126,10 @@ module.exports = async (req, res) => {
         if (upstream.status === 429) return reply(429, { error: 'Batas permintaan Pinterest tercapai. Coba lagi nanti.' });
         if (!upstream.ok) return reply(502, { error: 'Pinterest tidak dapat memuat daftar ini.' });
         const page = await upstream.json();
+        if (action === 'boards') {
+            const items = (page.items ?? []).map(item => ({ id: item.id, title: item.name }));
+            return reply(200, { items, bookmark: page.bookmark ?? null });
+        }
         const items = [];
         for (const item of page.items ?? []) {
             if (item.media?.media_type !== 'image') continue;

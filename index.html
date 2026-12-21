@@ -208,6 +208,9 @@
 
         // Clean, Smooth Solid-Fill Inline SVG Icons (organic rounded silhouettes, zero rigid angles)
         function getBareIconSvg(type, size = 60) {
+            if (SLOT_KEYS.includes(type)) {
+                return `<span class="category-sketch sketch-${type}" style="--sketch-size:${size}px" aria-hidden="true"></span>`;
+            }
             switch (type) {
                 case 'main':
                     return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor">
@@ -215,29 +218,6 @@
                         <circle cx="9.2" cy="8.5" r="1.4" fill="#FFFFFF"/>
                         <path d="M6.8 17.5l3.6-4.2c.4-.46 1.1-.46 1.5 0l2.1 2.4 1.6-1.8c.38-.42 1.04-.42 1.42 0l2.18 2.4v1.2c0 .83-.67 1.5-1.5 1.5H8.3c-.83 0-1.5-.67-1.5-1.5z" fill="#FFFFFF"/>
                     </svg>`;
-                case 'face':
-                    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor">
-                        <circle cx="12" cy="7.75" r="4.25"/>
-                        <path d="M4.2 19.6c0-3.45 3.45-5.85 7.8-5.85s7.8 2.4 7.8 5.85c0 .95-.78 1.65-1.75 1.65H5.95c-.97 0-1.75-.7-1.75-1.65z"/>
-                    </svg>`;
-                case 'top':
-                    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M8.6 4.2c.65 1.35 1.95 2.15 3.4 2.15s2.75-.8 3.4-2.15c.35-.25.82-.28 1.2-.06l3.65 2.15c.65.38.88 1.2.52 1.86l-1.55 2.82c-.34.62-1.1.86-1.74.55l-1.18-.58v7.66c0 .94-.76 1.7-1.7 1.7H9.4c-.94 0-1.7-.76-1.7-1.7v-7.66l-1.18.58c-.64.31-1.4.07-1.74-.55L3.23 8.15c-.36-.66-.13-1.48.52-1.86L7.4 4.14c.38-.22.85-.19 1.2.06z"/>
-                    </svg>`;
-                case 'outer':
-                    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M9.35 4.15c.42 0 .82.24 1.01.62l1.14 2.3v12.28c0 .63-.51 1.15-1.15 1.15H8.55c-.86 0-1.55-.69-1.55-1.55v-7.55l-1.08.53c-.62.3-1.37.06-1.7-.55L2.8 8.75c-.35-.65-.12-1.46.52-1.83L7.2 4.66c.64-.33 1.4-.51 2.15-.51z"/>
-                        <path d="M14.65 4.15c-.42 0-.82.24-1.01.62l-1.14 2.3v12.28c0 .63.51 1.15 1.15 1.15h1.8c.86 0 1.55-.69 1.55-1.55v-7.55l1.08.53c.62.3 1.37.06 1.7-.55l1.42-2.63c.35-.65.12-1.46-.52-1.83L16.8 4.66c-.64-.33-1.4-.51-2.15-.51z"/>
-                    </svg>`;
-                case 'bottom':
-                    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M7.65 3.75h8.7c.82 0 1.5.62 1.58 1.44l1.12 13.75c.08.95-.67 1.76-1.62 1.76h-2.45c-.81 0-1.5-.6-1.6-1.4l-.86-6.95c-.06-.48-.98-.48-1.04 0l-.86 6.95c-.1.8-.79 1.4-1.6 1.4H6.57c-.95 0-1.7-.81-1.62-1.76L6.07 5.19c.08-.82.76-1.44 1.58-1.44z"/>
-                    </svg>`;
-                case 'shoes':
-                    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M3.2 15.8c0-1.45.85-2.65 2.15-3.1l2.85-.95c.72-.24 1.36-.68 1.84-1.27l1.28-1.58c.45-.55 1.24-.67 1.83-.27l1.35.92c1.18.8 2.52 1.35 3.93 1.62l1.22.23c1.25.24 2.15 1.33 2.15 2.6v1.8c0 1.32-1.08 2.4-2.4 2.4H5.6c-1.32 0-2.4-1.08-2.4-2.4z"/>
-                    </svg>`;
-                case 'head_acc':
                 case 'accessory':
                     return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor">
                         <circle cx="12" cy="5.8" r="1.05"/>
@@ -518,7 +498,7 @@
                 <div data-slot-drop="${slot.key}" class="category-card">
                 <button type="button" data-photo-source="${slot.key}" aria-label="Pilih foto untuk ${slot.label}" class="w-full h-full min-h-0 flex flex-col items-center justify-center gap-2.5 p-4 rounded-[22px] bg-studio-canvas/55 border border-dashed border-black/[0.15] hover:border-black/[0.3] hover:bg-studio-canvas/85 active:scale-[0.99] transition-all cursor-pointer select-none shadow-card text-center">
                     <div class="text-studio-ink flex items-center justify-center pointer-events-none">
-                        ${getBareIconSvg(slot.key, 42)}
+                        ${getBareIconSvg(slot.key, 60)}
                     </div>
                     <div class="flex flex-col items-center gap-0.5 pointer-events-none">
                         <span class="text-[13px] font-semibold tracking-[-0.015em] text-studio-ink leading-tight">${slot.label}</span>
@@ -1400,6 +1380,7 @@ MANDATORY RULES:
             <button id="pinterest-disconnect" type="button" hidden>Putuskan sambungan</button>
         </div>
         <p id="pinterest-status" role="status"></p>
+        <label id="pinterest-board-control" hidden>Papan <select id="pinterest-board"><option value="">Semua papan</option></select></label>
         <div id="pinterest-results" class="pinterest-gallery"></div>
         <div class="pinterest-bar"><button id="pinterest-more" type="button" hidden>Muat lagi</button></div>
     </dialog>
