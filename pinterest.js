@@ -95,7 +95,7 @@
             }
             processImageFile(new File([blob], 'pinterest-' + item.id, { type: blob.type }), key);
             dialog.close();
-            requestAnimationFrame(() => document.querySelector('[data-pinterest-open=' + key + ']')?.focus());
+            requestAnimationFrame(() => document.querySelector('[data-photo-source=' + key + ']')?.focus());
         });
     }
 
@@ -117,7 +117,29 @@
         dialog.showModal();
         load();
     }
+    const sourceDialog = document.getElementById('photo-source');
+    let sourceKey;
+
+    document.getElementById('photo-source-device').addEventListener('click', () => {
+        prepareFileInput(sourceKey);
+        sourceDialog.close();
+        document.getElementById('atelier-file-input').click();
+    });
+
+    document.getElementById('photo-source-pinterest').addEventListener('click', () => {
+        sourceDialog.close();
+        openPicker(sourceKey);
+    });
+
     document.addEventListener('click', event => {
+        const source = event.target.closest('[data-photo-source]');
+        if (source) {
+            sourceKey = source.dataset.photoSource;
+            const step = Object.values(STEP_META).find(item => item.key === sourceKey);
+            document.getElementById('photo-source-heading').textContent = 'Pilih foto untuk ' + step.title;
+            sourceDialog.showModal();
+            return;
+        }
         const trigger = event.target.closest('[data-pinterest-open]');
         if (trigger) openPicker(trigger.dataset.pinterestOpen);
     });

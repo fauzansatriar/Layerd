@@ -83,26 +83,44 @@
 .pinterest-sign-in:hover { background: #ad081b; }
 #pinterest-picker [hidden], #pinterest-start [hidden] { display: none; }
 
-.pinterest-slot-wrap {
-    position: relative;
+.category-card {
     min-height: 0;
+    display: flex;
 }
 
-.pinterest-slot-wrap > label { height: 100%; }
+.category-card > button { flex: 1; }
 
-.category-upload {
-    position: absolute;
-    bottom: .55rem;
-    left: 50%;
-    transform: translateX(-50%);
-    white-space: nowrap;
+#photo-source {
+    width: min(24rem, calc(100% - 24px));
+    padding: 1rem;
+    border: 1px solid #e5e5ea;
+    border-radius: 22px;
+    background: #fff;
+    color: #111;
 }
 
-.category-upload, .category-upload-mobile {
-    font-size: .75rem;
-    text-decoration: underline;
-    text-underline-offset: .2em;
+#photo-source::backdrop { background: rgb(0 0 0 / 50%); }
+.photo-source-header, .photo-source-options {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
 }
+.photo-source-header { justify-content: space-between; }
+.photo-source-header h2 { font-weight: 600; }
+.photo-source-options { margin-top: 1rem; flex-wrap: wrap; }
+#photo-source button {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    min-height: 44px;
+    padding-inline: .75rem;
+    border: 1px solid #e5e5ea;
+    border-radius: 999px;
+    font-size: .875rem;
+    transition: background 180ms ease;
+}
+#photo-source button:hover { background: #f5f5f7; }
+#photo-source svg { fill: #e60023; }
 
 .pinterest-account {
     display: grid;
@@ -118,7 +136,7 @@
 .pinterest-account:hover { background: #f5f5f7; }
 [data-pinterest-open]:focus-visible,
 #pinterest-picker :focus-visible { outline: 2px solid #111; outline-offset: -2px; }
-[data-slot-drop] button[data-pinterest-open] svg { display: inline-block; }
+[data-slot-drop] button[data-photo-source] svg { display: inline-block; }
 
 #pinterest-picker {
     width: min(780px, calc(100% - 24px));
@@ -181,7 +199,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    #pinterest-picker[open] { animation: pinterest-enter 200ms ease-out; }
+    #photo-source[open], #pinterest-picker[open] { animation: pinterest-enter 200ms ease-out; }
     #pinterest-results .pinterest-item { animation: pinterest-enter 200ms ease-out; }
 }
 
